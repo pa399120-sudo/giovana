@@ -33,7 +33,7 @@
         "pixKeyType": { "type": "string", "enum": ["cpf", "email", "phone", "random"] },
         "pixAccountName": { "type": "string", "maxLength": 150 },
         "pixBankName": { "type": "string", "maxLength": 100 },
-        "pixQrCodePlaceholder": { "type": "string", "maxLength": 500 },
+        "pixQrCodePlaceholder": { "type": "string", "maxLength": 250000 },
         "creditCardEnabled": { "type": "boolean" },
         "creditCardMaxInstallments": { "type": "number" },
         "creditCardPaymentLink": { "type": "string", "maxLength": 500 },

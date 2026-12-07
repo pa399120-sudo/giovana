@@ -6,6 +6,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   query,
   setDoc,
 } from 'firebase/firestore';
@@ -75,11 +76,9 @@ function normalizeProfile(raw: Partial<CoupleProfile> | null | undefined): Coupl
     merged.pixKey = AUTHORITATIVE_PIX_CONFIG.pixKey;
     merged.pixAccountName = AUTHORITATIVE_PIX_CONFIG.pixAccountName;
     merged.pixBankName = AUTHORITATIVE_PIX_CONFIG.pixBankName;
-    merged.pixQrCodePlaceholder = AUTHORITATIVE_PIX_CONFIG.pixQrCodePlaceholder;
-  }
-
-  if (!merged.pixQrCodePlaceholder) {
-    merged.pixQrCodePlaceholder = AUTHORITATIVE_PIX_CONFIG.pixQrCodePlaceholder;
+    if (merged.pixQrCodePlaceholder === undefined) {
+      merged.pixQrCodePlaceholder = AUTHORITATIVE_PIX_CONFIG.pixQrCodePlaceholder;
+    }
   }
 
   // User requested zero photos of the couple in the invitation; ignore old broken /src/assets paths
@@ -136,9 +135,7 @@ function buildProfilePayload(p: CoupleProfile): CoupleProfile {
       : 'cpf',
     pixAccountName: (p.pixAccountName || AUTHORITATIVE_PIX_CONFIG.pixAccountName).slice(0, 150),
     pixBankName: (p.pixBankName || AUTHORITATIVE_PIX_CONFIG.pixBankName).slice(0, 100),
-    pixQrCodePlaceholder: (
-      p.pixQrCodePlaceholder || AUTHORITATIVE_PIX_CONFIG.pixQrCodePlaceholder
-    ).slice(0, 500),
+    pixQrCodePlaceholder: (p.pixQrCodePlaceholder ?? '').slice(0, 250000),
     creditCardEnabled: Boolean(p.creditCardEnabled),
     creditCardMaxInstallments: Math.min(12, Math.max(1, Number(p.creditCardMaxInstallments) || 12)),
     creditCardPaymentLink: (p.creditCardPaymentLink || '').slice(0, 500),
@@ -258,8 +255,23 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
 
     loadInitialData();
+
+    const profileRef = doc(db, 'wedding_settings', 'profile');
+    const unsubscribeProfile = onSnapshot(
+      profileRef,
+      (snap) => {
+        if (!mounted || !snap.exists()) return;
+        const liveProfile = normalizeProfile(snap.data() as CoupleProfile);
+        setProfile(liveProfile);
+      },
+      (error) => {
+        console.warn('Firestore live profile listener fallback:', error);
+      }
+    );
+
     return () => {
       mounted = false;
+      unsubscribeProfile();
     };
   }, []);
 

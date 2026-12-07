@@ -334,14 +334,108 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
 
               {activeTab === 'gifts' && (
                 <div className="space-y-8">
-                  {/* PIX & Cartão Config */}
+                  {/* PIX & QR Code do Banco (Atualiza o Convite Automaticamente) */}
                   <form
                     onSubmit={handleSaveProfile}
-                    className="bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-4"
+                    className="bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-5"
                   >
-                    <h3 className="font-serif text-xl font-semibold text-[#2E1E16]">
-                      Configurações de PIX Estático &amp; Cartão de Crédito
-                    </h3>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h3 className="font-serif text-xl font-semibold text-[#2E1E16]">
+                          QR Code do Seu Banco &amp; Chave PIX
+                        </h3>
+                        <p className="text-xs text-[#5B4636] mt-0.5">
+                          Anexe o QR Code gerado no aplicativo do seu banco e informe sua chave PIX. Tudo é atualizado no convite automaticamente.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-[#FAF7F2] border border-[#E6DFD3] rounded-2xl p-4 sm:p-5">
+                      <div className="md:col-span-4 flex flex-col items-center justify-center">
+                        {draftProfile.pixQrCodePlaceholder ? (
+                          <div className="bg-white border border-[#DFD4C2] rounded-xl p-2 w-44 h-44 flex items-center justify-center overflow-hidden">
+                            <img
+                              src={draftProfile.pixQrCodePlaceholder}
+                              alt="Prévia do QR Code PIX do casal"
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                        ) : (
+                          <div className="bg-white border border-dashed border-[#D8CFC0] rounded-xl w-44 h-44 flex flex-col items-center justify-center text-center p-4 text-[#8B6E4E]">
+                            <QrCode className="w-8 h-8 mb-2 opacity-70" />
+                            <span className="text-xs">Nenhum QR Code anexado</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="md:col-span-8 space-y-3">
+                        <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#5B4636]">
+                          Imagem do QR Code do Banco
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <label className="inline-flex items-center gap-2 rounded-full bg-[#2E1E16] text-white px-4 py-2 text-xs font-medium hover:bg-[#463126] transition-colors cursor-pointer">
+                            <ImagePlus className="w-4 h-4" />
+                            <span>
+                              {uploadingImage ? 'Enviando QR Code...' : 'Anexar QR Code do Banco'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                setUploadingImage(true);
+                                try {
+                                  const qrDataUrl = await compressImageFileToDataUrl(file, {
+                                    maxWidth: 720,
+                                    maxHeight: 720,
+                                    maxLength: 200000,
+                                  });
+                                  const nextProfile = {
+                                    ...draftProfile,
+                                    pixQrCodePlaceholder: qrDataUrl,
+                                  };
+                                  setDraftProfile(nextProfile);
+                                  await updateProfile(nextProfile);
+                                  showToast('QR Code salvo e atualizado no convite!');
+                                } catch (err) {
+                                  showToast(
+                                    err instanceof Error ? err.message : 'Erro ao enviar QR Code.'
+                                  );
+                                } finally {
+                                  setUploadingImage(false);
+                                  e.target.value = '';
+                                }
+                              }}
+                              className="sr-only"
+                            />
+                          </label>
+
+                          {draftProfile.pixQrCodePlaceholder && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const nextProfile = {
+                                  ...draftProfile,
+                                  pixQrCodePlaceholder: '',
+                                };
+                                setDraftProfile(nextProfile);
+                                await updateProfile(nextProfile);
+                                showToast('QR Code removido do convite.');
+                              }}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CFC0] bg-white px-3.5 py-2 text-xs text-[#7D2D2D] hover:bg-[#FBEFEF] cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Remover QR Code</span>
+                            </button>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-[#7B6958]">
+                          Ao selecionar a imagem do QR Code do seu banco, ela já é salva e exibida automaticamente na Lista de Presentes do convite.
+                        </p>
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       <div>
                         <label className="block text-xs text-[#5B4636] mb-1">Tipo da Chave</label>
@@ -369,6 +463,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                           onChange={(e) =>
                             setDraftProfile({ ...draftProfile, pixKey: e.target.value })
                           }
+                          placeholder="Digite sua chave PIX"
                           className="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-sm font-mono"
                         />
                       </div>
@@ -380,6 +475,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                           onChange={(e) =>
                             setDraftProfile({ ...draftProfile, pixAccountName: e.target.value })
                           }
+                          placeholder="Nome completo da conta"
                           className="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-sm"
                         />
                       </div>
@@ -391,12 +487,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                           onChange={(e) =>
                             setDraftProfile({ ...draftProfile, pixBankName: e.target.value })
                           }
+                          placeholder="Ex: Banco Inter, Nubank..."
                           className="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-sm"
                         />
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#F2ECE1]">
                       <div>
                         <label className="block text-xs text-[#5B4636] mb-1">
                           Link Externo de Cartão (opcional https://)
@@ -433,10 +530,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                       <div className="flex items-end">
                         <button
                           type="submit"
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#2E1E16] text-white py-2.5 px-4 text-sm font-medium cursor-pointer"
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#2E1E16] text-white py-2.5 px-4 text-sm font-medium hover:bg-[#463126] transition-colors cursor-pointer"
                         >
                           <Save className="w-4 h-4" />
-                          <span>Salvar PIX e Cartão</span>
+                          <span>Salvar e Atualizar Convite</span>
                         </button>
                       </div>
                     </div>

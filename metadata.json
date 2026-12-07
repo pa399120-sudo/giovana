@@ -1,0 +1,6 @@
+{
+  "name": "Elegance - Sistema de Convites de Casamento Interativo",
+  "description": "Sistema completo e interativo de convites de casamento e painel de gestão para noivos, com RSVP, cotas PIX, mural e ferramentas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

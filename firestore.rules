@@ -1,0 +1,227 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-deny catch-all)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Validation Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStr(val, min, max) {
+      return val is string && val.size() >= min && val.size() <= max;
+    }
+
+    function optStr(data, key, max) {
+      return !(key in data) || (data[key] is string && data[key].size() <= max);
+    }
+
+    function optBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function optNum(data, key, min, max) {
+      return !(key in data) || (data[key] is number && data[key] >= min && data[key] <= max);
+    }
+
+    function optBoundedList(data, key, max) {
+      return !(key in data) || (data[key] is list && data[key].size() <= max);
+    }
+
+    // 3. Blueprint Validation Helpers (matching firebase-blueprint.json)
+    function isValidProfile(data) {
+      return data.keys().hasAll(['partner1', 'partner2', 'weddingDate']) &&
+        data.keys().hasOnly([
+          'partner1', 'partner2', 'weddingDate', 'tagline', 'monogram',
+          'ceremonyVenue', 'ceremonyAddress', 'ceremonyTime', 'ceremonyMapUrl',
+          'receptionVenue', 'receptionAddress', 'receptionTime', 'receptionMapUrl',
+          'heroImage', 'storyImage', 'venueImage', 'ourStoryTitle', 'ourStoryText',
+          'dressCode', 'dressCodeDescription', 'dressCodePalette',
+          'dressCodeForbiddenPalette', 'dressCodeForbiddenNotes', 'rsvpDeadline',
+          'pixKey', 'pixKeyType', 'pixAccountName', 'pixBankName', 'pixQrCodePlaceholder',
+          'creditCardEnabled', 'creditCardMaxInstallments', 'creditCardPaymentLink',
+          'creditCardProviderName', 'themeAccent', 'themeBg', 'themeDark', 'themeGold',
+          'adminPin', 'musicUrl', 'musicTitle', 'musicArtist', 'musicAutoplay', 'lastPublishedAt'
+        ]) &&
+        isStr(data.partner1, 1, 100) &&
+        isStr(data.partner2, 1, 100) &&
+        isStr(data.weddingDate, 4, 50) &&
+        optStr(data, 'heroImage', 1000000) &&
+        optStr(data, 'storyImage', 1000000) &&
+        optStr(data, 'venueImage', 1000000) &&
+        optStr(data, 'ourStoryText', 2000) &&
+        optBoundedList(data, 'dressCodePalette', 20) &&
+        optBoundedList(data, 'dressCodeForbiddenPalette', 20) &&
+        optStr(data, 'pixKey', 100) &&
+        (!('pixKeyType' in data) || data.pixKeyType in ['cpf', 'email', 'phone', 'random']) &&
+        optBool(data, 'creditCardEnabled') &&
+        optNum(data, 'creditCardMaxInstallments', 1, 12) &&
+        optStr(data, 'creditCardPaymentLink', 500) &&
+        optStr(data, 'adminPin', 20) &&
+        optStr(data, 'musicUrl', 2000) &&
+        optBool(data, 'musicAutoplay') &&
+        optStr(data, 'lastPublishedAt', 50);
+    }
+
+    function isValidGuest(data) {
+      return data.keys().hasAll(['id', 'name', 'status']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'email', 'phone', 'status', 'adultsCount', 'childrenCount',
+          'companionNames', 'allowedMembers', 'confirmedMembers', 'isStrictNominal',
+          'maxGuests', 'invitationCode', 'dietaryRestrictions', 'tableNumber',
+          'songRequest', 'notes', 'confirmedAt', 'invitationSentAt',
+          'invitationSendCount', 'invitationSendStatus', 'invitationSendMethod'
+        ]) &&
+        isValidId(data.id) &&
+        isStr(data.name, 1, 200) &&
+        data.status in ['confirmed', 'declined', 'pending'] &&
+        optStr(data, 'email', 200) &&
+        optStr(data, 'phone', 50) &&
+        optNum(data, 'adultsCount', 0, 50) &&
+        optNum(data, 'childrenCount', 0, 50) &&
+        optBoundedList(data, 'companionNames', 30) &&
+        optBoundedList(data, 'allowedMembers', 30) &&
+        optBoundedList(data, 'confirmedMembers', 30) &&
+        optBool(data, 'isStrictNominal') &&
+        optNum(data, 'maxGuests', 1, 50) &&
+        optStr(data, 'invitationCode', 100) &&
+        optStr(data, 'dietaryRestrictions', 500) &&
+        (!('tableNumber' in data) || (data.tableNumber is number && data.tableNumber >= 0 && data.tableNumber <= 500) || isStr(data.tableNumber, 0, 50)) &&
+        optStr(data, 'songRequest', 200) &&
+        optStr(data, 'notes', 1000) &&
+        optStr(data, 'confirmedAt', 50) &&
+        optStr(data, 'invitationSentAt', 50) &&
+        optNum(data, 'invitationSendCount', 0, 1000) &&
+        (!('invitationSendStatus' in data) || data.invitationSendStatus in ['unsent', 'sent', 'queued']) &&
+        (!('invitationSendMethod' in data) || data.invitationSendMethod in ['whatsapp', 'email', 'both']);
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['id', 'guestName', 'content', 'status', 'likesCount', 'createdAt']) &&
+        data.keys().hasOnly([
+          'id', 'guestName', 'guestEmail', 'content', 'status',
+          'isPinned', 'createdAt', 'likesCount', 'replyFromCouple'
+        ]) &&
+        isValidId(data.id) &&
+        isStr(data.guestName, 1, 200) &&
+        optStr(data, 'guestEmail', 200) &&
+        isStr(data.content, 1, 1000) &&
+        data.status in ['approved', 'pending', 'hidden'] &&
+        optBool(data, 'isPinned') &&
+        isStr(data.createdAt, 1, 50) &&
+        data.likesCount is number && data.likesCount >= 0 && data.likesCount <= 1000000 &&
+        optStr(data, 'replyFromCouple', 1000);
+    }
+
+    function isValidGiftItem(data) {
+      return data.keys().hasAll(['id', 'title', 'price', 'category', 'imageUrl']) &&
+        data.keys().hasOnly([
+          'id', 'title', 'description', 'price', 'category',
+          'imageUrl', 'isPopular', 'totalReceived', 'paymentLink'
+        ]) &&
+        isValidId(data.id) &&
+        isStr(data.title, 1, 200) &&
+        optStr(data, 'description', 500) &&
+        data.price is number && data.price >= 1 && data.price <= 100000 &&
+        data.category in ['honeymoon', 'home', 'experiences', 'fun'] &&
+        isStr(data.imageUrl, 1, 500000) &&
+        optBool(data, 'isPopular') &&
+        optNum(data, 'totalReceived', 0, 10000000) &&
+        (!('paymentLink' in data) || (data.paymentLink is string && data.paymentLink.size() <= 500 && (data.paymentLink == '' || data.paymentLink.matches('^https://.*'))));
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'giftTitle', 'donorName', 'amount', 'status', 'createdAt', 'paymentMethod']) &&
+        data.keys().hasOnly([
+          'id', 'giftId', 'giftTitle', 'donorName', 'donorEmail', 'donorMessage',
+          'amount', 'status', 'createdAt', 'paymentMethod', 'installments',
+          'installmentValue', 'authCode', 'cardBrand'
+        ]) &&
+        isValidId(data.id) &&
+        (!('giftId' in data) || isValidId(data.giftId)) &&
+        isStr(data.giftTitle, 1, 200) &&
+        isStr(data.donorName, 2, 200) &&
+        optStr(data, 'donorEmail', 200) &&
+        optStr(data, 'donorMessage', 500) &&
+        data.amount is number && data.amount >= 1 && data.amount <= 100000 &&
+        data.status == 'confirmed' &&
+        isStr(data.createdAt, 1, 50) &&
+        data.paymentMethod in ['PIX', 'CREDIT_CARD'] &&
+        optNum(data, 'installments', 1, 12) &&
+        optNum(data, 'installmentValue', 1, 100000) &&
+        optStr(data, 'authCode', 100) &&
+        optStr(data, 'cardBrand', 50);
+    }
+
+    function isValidWeddingSync(docId, data) {
+      return (
+        docId == 'publication' &&
+        data.keys().hasOnly(['lastPublishedAt', 'updatedAt']) &&
+        optStr(data, 'lastPublishedAt', 50) &&
+        optStr(data, 'updatedAt', 50)
+      ) || (
+        docId == 'planner' &&
+        data.keys().hasOnly(['tasks', 'timelineEvents', 'tables', 'budgetItems']) &&
+        optBoundedList(data, 'tasks', 200) &&
+        optBoundedList(data, 'timelineEvents', 200) &&
+        optBoundedList(data, 'tables', 200) &&
+        optBoundedList(data, 'budgetItems', 200)
+      );
+    }
+
+    // 4. Collection Rules
+    match /wedding_settings/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create, update: if isValidId(docId) && isValidProfile(incoming());
+      allow delete: if false;
+    }
+
+    match /guests/{guestId} {
+      allow get: if isValidId(guestId);
+      allow list: if true;
+      allow create, update: if isValidId(guestId) && isValidGuest(incoming()) && incoming().id == guestId;
+      allow delete: if isValidId(guestId);
+    }
+
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId);
+      allow list: if true;
+      allow create, update: if isValidId(messageId) && isValidMessage(incoming()) && incoming().id == messageId;
+      allow delete: if isValidId(messageId);
+    }
+
+    match /gift_items/{giftId} {
+      allow get: if isValidId(giftId);
+      allow list: if true;
+      allow create, update: if isValidId(giftId) && isValidGiftItem(incoming()) && incoming().id == giftId;
+      allow delete: if isValidId(giftId);
+    }
+
+    // Immutable ledger for gift payment confirmations (cannot be modified or deleted via client SDK)
+    match /transactions/{transactionId} {
+      allow get: if isValidId(transactionId);
+      allow list: if true;
+      allow create: if isValidId(transactionId) && isValidTransaction(incoming()) && incoming().id == transactionId;
+      allow update, delete: if false;
+    }
+
+    match /wedding_sync/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create, update: if isValidId(docId) && isValidWeddingSync(docId, incoming());
+      allow delete: if false;
+    }
+  }
+}

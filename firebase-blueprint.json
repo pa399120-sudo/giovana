@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "CoupleProfile": {
+      "title": "CoupleProfile",
+      "description": "Essential profile and customization details of the wedding couple and celebration",
+      "type": "object",
+      "properties": {
+        "partner1": { "type": "string", "maxLength": 100 },
+        "partner2": { "type": "string", "maxLength": 100 },
+        "weddingDate": { "type": "string", "maxLength": 50 },
+        "tagline": { "type": "string", "maxLength": 500 },
+        "monogram": { "type": "string", "maxLength": 20 },
+        "ceremonyVenue": { "type": "string", "maxLength": 200 },
+        "ceremonyAddress": { "type": "string", "maxLength": 300 },
+        "ceremonyTime": { "type": "string", "maxLength": 20 },
+        "ceremonyMapUrl": { "type": "string", "maxLength": 500 },
+        "receptionVenue": { "type": "string", "maxLength": 200 },
+        "receptionAddress": { "type": "string", "maxLength": 300 },
+        "receptionTime": { "type": "string", "maxLength": 20 },
+        "receptionMapUrl": { "type": "string", "maxLength": 500 },
+        "heroImage": { "type": "string", "maxLength": 1000000 },
+        "storyImage": { "type": "string", "maxLength": 1000000 },
+        "venueImage": { "type": "string", "maxLength": 1000000 },
+        "ourStoryTitle": { "type": "string", "maxLength": 200 },
+        "ourStoryText": { "type": "string", "maxLength": 2000 },
+        "dressCode": { "type": "string", "maxLength": 100 },
+        "dressCodeDescription": { "type": "string", "maxLength": 500 },
+        "dressCodePalette": { "type": "array" },
+        "dressCodeForbiddenPalette": { "type": "array" },
+        "dressCodeForbiddenNotes": { "type": "string", "maxLength": 500 },
+        "rsvpDeadline": { "type": "string", "maxLength": 50 },
+        "pixKey": { "type": "string", "maxLength": 100 },
+        "pixKeyType": { "type": "string", "enum": ["cpf", "email", "phone", "random"] },
+        "pixAccountName": { "type": "string", "maxLength": 150 },
+        "pixBankName": { "type": "string", "maxLength": 100 },
+        "pixQrCodePlaceholder": { "type": "string", "maxLength": 500 },
+        "creditCardEnabled": { "type": "boolean" },
+        "creditCardMaxInstallments": { "type": "number" },
+        "creditCardPaymentLink": { "type": "string", "maxLength": 500 },
+        "creditCardProviderName": { "type": "string", "maxLength": 50 },
+        "themeAccent": { "type": "string", "maxLength": 30 },
+        "themeBg": { "type": "string", "maxLength": 30 },
+        "themeDark": { "type": "string", "maxLength": 30 },
+        "themeGold": { "type": "string", "maxLength": 30 },
+        "adminPin": { "type": "string", "maxLength": 20 },
+        "musicUrl": { "type": "string", "maxLength": 2000 },
+        "musicTitle": { "type": "string", "maxLength": 200 },
+        "musicArtist": { "type": "string", "maxLength": 200 },
+        "musicAutoplay": { "type": "boolean" },
+        "lastPublishedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["partner1", "partner2", "weddingDate"]
+    },
+    "Guest": {
+      "title": "Guest",
+      "description": "Wedding guest record with nominal RSVP status and invitation metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 200 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "status": { "type": "string", "enum": ["confirmed", "declined", "pending"] },
+        "adultsCount": { "type": "number" },
+        "childrenCount": { "type": "number" },
+        "companionNames": { "type": "array" },
+        "allowedMembers": { "type": "array" },
+        "confirmedMembers": { "type": "array" },
+        "isStrictNominal": { "type": "boolean" },
+        "maxGuests": { "type": "number" },
+        "invitationCode": { "type": "string", "maxLength": 100 },
+        "dietaryRestrictions": { "type": "string", "maxLength": 500 },
+        "tableNumber": { "type": "string", "maxLength": 50 },
+        "songRequest": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "confirmedAt": { "type": "string", "maxLength": 50 },
+        "invitationSentAt": { "type": "string", "maxLength": 50 },
+        "invitationSendCount": { "type": "number" },
+        "invitationSendStatus": { "type": "string", "enum": ["unsent", "sent", "queued"] },
+        "invitationSendMethod": { "type": "string", "enum": ["whatsapp", "email", "both"] }
+      },
+      "required": ["id", "name", "status"]
+    },
+    "MessageItem": {
+      "title": "MessageItem",
+      "description": "Romantic mural message left by friends and family for the couple",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guestName": { "type": "string", "maxLength": 200 },
+        "guestEmail": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["approved", "pending", "hidden"] },
+        "isPinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 50 },
+        "likesCount": { "type": "number" },
+        "replyFromCouple": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "guestName", "content", "status", "likesCount", "createdAt"]
+    },
+    "GiftItem": {
+      "title": "GiftItem",
+      "description": "Item in the wedding gift registry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 500 },
+        "price": { "type": "number" },
+        "category": { "type": "string", "enum": ["honeymoon", "home", "experiences", "fun"] },
+        "imageUrl": { "type": "string", "maxLength": 500000 },
+        "isPopular": { "type": "boolean" },
+        "totalReceived": { "type": "number" },
+        "paymentLink": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["id", "title", "price", "category", "imageUrl"]
+    },
+    "GiftTransaction": {
+      "title": "GiftTransaction",
+      "description": "Immutable payment confirmation ledger for wedding gift contributions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "giftId": { "type": "string", "maxLength": 128 },
+        "giftTitle": { "type": "string", "maxLength": 200 },
+        "donorName": { "type": "string", "maxLength": 200 },
+        "donorEmail": { "type": "string", "maxLength": 200 },
+        "donorMessage": { "type": "string", "maxLength": 500 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["confirmed", "pending"] },
+        "createdAt": { "type": "string", "maxLength": 50 },
+        "paymentMethod": { "type": "string", "enum": ["PIX", "CREDIT_CARD"] },
+        "installments": { "type": "number" },
+        "installmentValue": { "type": "number" },
+        "authCode": { "type": "string", "maxLength": 100 },
+        "cardBrand": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "giftTitle", "donorName", "amount", "status", "createdAt", "paymentMethod"]
+    },
+    "WeddingDataStore": {
+      "title": "WeddingDataStore",
+      "description": "Consolidated state container for real-time cloud synchronization",
+      "type": "object",
+      "properties": {
+        "lastPublishedAt": { "type": "string", "maxLength": 50 },
+        "updatedAt": { "type": "string", "maxLength": 50 },
+        "tasks": { "type": "array" },
+        "timelineEvents": { "type": "array" },
+        "tables": { "type": "array" },
+        "budgetItems": { "type": "array" }
+      }
+    }
+  },
+  "firestore": {
+    "/wedding_settings/{docId}": {
+      "schema": "CoupleProfile",
+      "description": "Stores profile settings and configuration for the wedding"
+    },
+    "/guests/{guestId}": {
+      "schema": "Guest",
+      "description": "Individual guest documents with nominal authorization and RSVP responses"
+    },
+    "/messages/{messageId}": {
+      "schema": "MessageItem",
+      "description": "Mural messages left by guests for the couple"
+    },
+    "/gift_items/{giftId}": {
+      "schema": "GiftItem",
+      "description": "Gift list items available for contribution"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "GiftTransaction",
+      "description": "Immutable payment transactions and contribution digital receipts"
+    },
+    "/wedding_sync/{docId}": {
+      "schema": "WeddingDataStore",
+      "description": "Synchronization state and planner metadata for cross-device updates"
+    }
+  }
+}

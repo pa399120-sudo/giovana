@@ -44,7 +44,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[Server] Redirect app running on http://0.0.0.0:${PORT}`);
+    console.log(`[Server] Giovana & Alex wedding site running on http://0.0.0.0:${PORT}`);
   });
 }
 

@@ -6,212 +6,135 @@
     "tagline": "Com grande alegria e amor, convidamos você para celebrar conosco o início do nosso para sempre.",
     "ourStoryTitle": "O destino nos uniu sob as estrelas",
     "ourStoryText": "Nos conhecemos em uma tarde despretensiosa de outono. O que começou como uma xícara de café compartilhada e conversas sobre viagens se transformou no amor mais puro e cúmplice de nossas vidas. Ao longo de 6 anos, construímos memórias, superamos desafios de mãos dadas e agora daremos o passo mais importante: celebrar nossa união cercados por todos aqueles que amamos.",
-    "heroImage": "/src/assets/images/wedding_hero_couple_1790250391548.jpg",
-    "storyImage": "/src/assets/images/wedding_story_moment_1790250404025.jpg",
-    "venueImage": "/src/assets/images/wedding_venue_estate_1790250419971.jpg",
+    "heroImage": "",
+    "storyImage": "",
+    "venueImage": "",
     "monogram": "G & A",
     "rsvpDeadline": "2027-04-01",
     "ceremonyTime": "16:30",
-    "ceremonyVenue": "A fazendinha",
-    "ceremonyAddress": "Josafa abreu 169 São João 1",
-    "ceremonyMapUrl": "https://maps.google.com/?q=Vale+dos+Cristais+SP",
+    "ceremonyVenue": "A Fazendinha",
+    "ceremonyAddress": "Josafá Abreu, 169 - São João 1",
+    "ceremonyMapUrl": "https://maps.google.com/?q=Josafa+abreu+169+Sao+Joao+1",
     "receptionTime": "18:00",
-    "receptionVenue": "A fazendinha",
+    "receptionVenue": "A Fazendinha",
     "receptionAddress": "Mesmo local da cerimônia",
-    "receptionMapUrl": "https://maps.google.com/?q=Vale+dos+Cristais+SP",
+    "receptionMapUrl": "https://maps.google.com/?q=Josafa+abreu+169+Sao+Joao+1",
     "dressCode": "Passeio Completo / Social Elegante",
     "dressCodeDescription": "Sugerimos tons suaves e tecidos fluidos. Mulheres: vestidos longos ou midi elegantes. Homens: terno completo ou blazer com camisa social.",
     "dressCodePalette": [
-      "#D87093",
+      "#8B6E4E",
       "#C5A059",
-      "#E8B4B8",
       "#A3B18A",
-      "#4A1521"
+      "#5B4636",
+      "#2E1E16"
     ],
     "dressCodeForbiddenPalette": [
       {
         "reason": "Exclusivo da Noiva",
-        "color": "#ffffff",
-        "name": "BRANCO"
+        "color": "#FFFFFF",
+        "name": "Branco"
       },
       {
-        "color": "#f1f797",
-        "name": "AMARELO",
-        "reason": "Evitar no Altar"
+        "reason": "Reservado ao Altar",
+        "color": "#F1F797",
+        "name": "Amarelo"
       },
       {
         "reason": "Exclusivo da Noiva",
-        "color": "#f0e7c7",
-        "name": "Champanhe/ bege/ nude"
+        "color": "#F0E7C7",
+        "name": "Champanhe / Bege / Nude"
       }
     ],
-    "dressCodeForbiddenNotes": "Com todo o nosso carinho, pedimos a gentileza de reservar os tons de branco, amarelo e champanhe exclusivamente para a noiva e para as demais mulheres que estarão ao lado dela no altar.",
-    "pixKeyType": "email",
-    "pixKey": "pa99120@gmail.com",
-    "pixAccountName": "Pedro Antônio Mateus",
-    "pixBankName": "INTER",
+    "dressCodeForbiddenNotes": "Com todo o nosso carinho, pedimos a gentileza de reservar os tons de branco, amarelo e champanhe exclusivamente para a noiva e para as mulheres que estarão ao lado dela no altar.",
+    "pixKeyType": "cpf",
+    "pixKey": "138.271.636-25",
+    "pixAccountName": "PEDRO ANTONIO MATEUS IGNACIO ROSA",
+    "pixBankName": "Banco Inter",
+    "pixQrCodePlaceholder": "/assets/aistudio/WhatsApp_Image_2026-12-07_at_14.18.13_e3997445.jpeg",
     "creditCardEnabled": true,
     "creditCardMaxInstallments": 12,
     "creditCardPaymentLink": "",
     "creditCardProviderName": "Mercado Pago",
-    "themeAccent": "#D87093",
-    "themeBg": "#FFF9FA",
-    "themeDark": "#3A1C24",
+    "themeAccent": "#8B6E4E",
+    "themeBg": "#FAF7F2",
+    "themeDark": "#2E1E16",
     "themeGold": "#C5A059",
     "musicTitle": "Universo Conspirou",
     "musicArtist": "Henrique e Juliano",
     "musicUrl": "https://youtu.be/FpsTsW408s4?si=5XgkXk3NP2fssn3z",
-    "musicAutoplay": true,
+    "musicAutoplay": false,
     "adminPin": "2026",
-    "lastPublishedAt": "2026-10-23T14:10:58.083Z"
+    "lastPublishedAt": "2026-12-07T17:30:00.000Z"
   },
   "guests": [
     {
       "id": "g_pedro_mary",
       "name": "Casal Pedro & Mary",
       "email": "pedro.silva@email.com",
-      "phone": "(11) 98888-2233",
+      "phone": "(31) 98888-2233",
       "status": "pending",
       "adultsCount": 2,
       "childrenCount": 0,
       "companionNames": [],
-      "allowedMembers": [
-        "Pedro Silva",
-        "Mary Santos"
-      ],
+      "allowedMembers": ["Pedro Silva", "Mary Santos"],
       "confirmedMembers": [],
       "isStrictNominal": true,
       "maxGuests": 2,
       "invitationCode": "PEDRO-MARY",
-      "notes": "Convite Nominal Estrito - Apenas Pedro & Mary"
+      "notes": "Convite Nominal - Pedro & Mary"
     },
     {
       "id": "g1",
       "name": "Carolina Mendes & Família",
       "email": "carol.mendes@email.com",
-      "phone": "(11) 98765-4321",
+      "phone": "(31) 98765-4321",
       "status": "confirmed",
       "adultsCount": 2,
       "childrenCount": 1,
-      "companionNames": [
-        "Eduardo Mendes",
-        "Sofia Mendes (6 anos)"
-      ],
-      "allowedMembers": [
-        "Carolina Mendes",
-        "Eduardo Mendes",
-        "Sofia Mendes"
-      ],
-      "confirmedMembers": [
-        "Carolina Mendes",
-        "Eduardo Mendes",
-        "Sofia Mendes"
-      ],
+      "companionNames": ["Eduardo Mendes", "Sofia Mendes (6 anos)"],
+      "allowedMembers": ["Carolina Mendes", "Eduardo Mendes", "Sofia Mendes"],
+      "confirmedMembers": ["Carolina Mendes", "Eduardo Mendes", "Sofia Mendes"],
       "isStrictNominal": true,
       "maxGuests": 3,
       "invitationCode": "CAROLINA-MENDES",
-      "dietaryRestrictions": "Sem glúten (celíaca)",
-      "tableNumber": 1,
-      "songRequest": "Ed Sheeran - Perfect",
+      "dietaryRestrictions": "Sem glúten",
+      "tableNumber": "1",
+      "songRequest": "Henrique e Juliano - Universo Conspirou",
       "notes": "Madrinha da Noiva",
       "confirmedAt": "2026-09-15T14:30:00Z"
     },
     {
       "id": "g2",
-      "name": "Roberto Alcantara (Tio Roberto)",
+      "name": "Roberto Alcantara & Lucia",
       "email": "roberto.alcantara@email.com",
-      "phone": "(11) 99887-1122",
+      "phone": "(31) 99887-1122",
       "status": "confirmed",
       "adultsCount": 2,
       "childrenCount": 0,
-      "companionNames": [
-        "Lucia Alcantara"
-      ],
-      "allowedMembers": [
-        "Roberto Alcantara",
-        "Lucia Alcantara"
-      ],
-      "confirmedMembers": [
-        "Roberto Alcantara",
-        "Lucia Alcantara"
-      ],
+      "companionNames": ["Lucia Alcantara"],
+      "allowedMembers": ["Roberto Alcantara", "Lucia Alcantara"],
+      "confirmedMembers": ["Roberto Alcantara", "Lucia Alcantara"],
       "isStrictNominal": true,
       "maxGuests": 2,
       "invitationCode": "ROBERTO-ALCANTARA",
-      "tableNumber": 2,
-      "songRequest": "Tim Maia - Não Quero Dinheiro",
+      "tableNumber": "2",
       "confirmedAt": "2026-09-18T10:15:00Z"
     },
     {
       "id": "g3",
       "name": "Lucas Brandão & Acompanhante",
       "email": "lucas.brandao@email.com",
-      "phone": "(21) 97654-3210",
-      "status": "confirmed",
+      "phone": "(31) 97654-3210",
+      "status": "pending",
       "adultsCount": 2,
       "childrenCount": 0,
-      "companionNames": [
-        "Beatriz Ramos"
-      ],
-      "allowedMembers": [
-        "Lucas Brandão",
-        "Beatriz Ramos"
-      ],
-      "confirmedMembers": [
-        "Lucas Brandão",
-        "Beatriz Ramos"
-      ],
+      "companionNames": ["Beatriz Ramos"],
+      "allowedMembers": ["Lucas Brandão", "Beatriz Ramos"],
+      "confirmedMembers": [],
       "isStrictNominal": false,
       "maxGuests": 2,
       "invitationCode": "LUCAS-BRANDAO",
-      "dietaryRestrictions": "Vegetariano",
-      "tableNumber": 3,
-      "songRequest": "Coldplay - Viva La Vida",
-      "notes": "Padrinho do Noivo",
-      "confirmedAt": "2026-09-20T19:00:00Z"
-    },
-    {
-      "id": "g4",
-      "name": "Juliana Vieira",
-      "email": "ju.vieira@email.com",
-      "phone": "(11) 91234-5678",
-      "status": "pending",
-      "adultsCount": 1,
-      "childrenCount": 0,
-      "companionNames": [],
-      "allowedMembers": [
-        "Juliana Vieira"
-      ],
-      "confirmedMembers": [],
-      "isStrictNominal": true,
-      "maxGuests": 1,
-      "invitationCode": "JULIANA-VIEIRA",
-      "notes": "Aguardando confirmação de escala de voo"
-    },
-    {
-      "id": "g5",
-      "name": "Gabriel Siqueira & Família",
-      "email": "gabriel.siqueira@email.com",
-      "phone": "(31) 98877-6655",
-      "status": "declined",
-      "adultsCount": 2,
-      "childrenCount": 2,
-      "companionNames": [
-        "Renata Siqueira",
-        "Theo",
-        "Alice"
-      ],
-      "allowedMembers": [
-        "Gabriel Siqueira",
-        "Renata Siqueira",
-        "Theo",
-        "Alice"
-      ],
-      "confirmedMembers": [],
-      "isStrictNominal": true,
-      "maxGuests": 4,
-      "invitationCode": "GABRIEL-SIQUEIRA",
-      "notes": "Viagem de trabalho inadiável na Europa"
+      "notes": "Padrinho do Noivo"
     }
   ],
   "messages": [
@@ -219,7 +142,7 @@
       "id": "m1",
       "guestName": "Carolina Mendes (Madrinha)",
       "guestEmail": "carol.mendes@email.com",
-      "content": "Isa e Matheus, ver a história de vocês se desdobrar foi um dos maiores privilégios da minha vida. Que o casamento de vocês seja repleto de amor, cumplicidade e muitas risadas! Contando os dias!",
+      "content": "Giovana e Alex, ver a história de vocês se desdobrar é um privilégio imenso! Que o casamento de vocês seja repleto de amor, paz e muitas risadas!",
       "status": "approved",
       "isPinned": true,
       "createdAt": "2026-09-15T14:35:00Z",
@@ -228,397 +151,91 @@
     },
     {
       "id": "m2",
-      "guestName": "Lucas Brandão",
-      "guestEmail": "lucas.brandao@email.com",
-      "content": "Meu irmão Matheus encontrou a parceira perfeita de vida! Preparem o fígado e os sapatos porque a pista de dança vai ferver até o amanhecer! Felicidades ao casal mais lindo do Brasil!",
-      "status": "approved",
-      "isPinned": false,
-      "createdAt": "2026-09-20T19:05:00Z",
-      "likesCount": 9,
-      "replyFromCouple": "Você é peça fundamental dessa festa, irmão! Já estamos no aquecimento!"
-    },
-    {
-      "id": "m3",
       "guestName": "Tia Sônia & Tio Jorge",
-      "content": "Que Deus abençoe ricamente essa nova família que se inicia. Desejamos paciência, carinho mútuo e sabedoria todos os dias.",
+      "content": "Que Deus abençoe ricamente essa nova família que se inicia. Desejamos carinho mútuo, paciência e sabedoria todos os dias.",
       "status": "approved",
       "isPinned": false,
       "createdAt": "2026-09-21T09:20:00Z",
-      "likesCount": 6
+      "likesCount": 8
     }
   ],
   "giftItems": [
     {
       "id": "gift1",
-      "title": "Passeio de Gôndola em Veneza",
-      "description": "Um momento inesquecível a dois pelos canais mais românticos da Itália.",
+      "title": "Passeio Romântico na Lua de Mel",
+      "description": "Um momento especial a dois para celebrarmos o início da nossa vida de casados.",
       "category": "honeymoon",
       "price": 350,
-      "imageUrl": "/src/assets/images/wedding_honeymoon_gift_1790250430010.jpg",
+      "imageUrl": "svg:honeymoon",
       "isPopular": true,
-      "totalReceived": 1050
+      "totalReceived": 350
     },
     {
       "id": "gift2",
-      "title": "Jantar à Luz de Velas em Roma",
-      "description": "Massa artesanal, vinho toscano e vista para o Coliseu sob o luar.",
+      "title": "Jantar Especial à Luz de Velas",
+      "description": "Massa artesanal, vinho e brinde ao nosso novo capítulo juntos.",
       "category": "experiences",
       "price": 280,
-      "imageUrl": "/src/assets/images/wedding_story_moment_1790250404025.jpg",
+      "imageUrl": "svg:dinner",
       "isPopular": true,
-      "totalReceived": 560
+      "totalReceived": 280
     },
     {
       "id": "gift3",
-      "title": "Noite de Núpcias com Vista Panorâmica",
-      "description": "Hospedagem especial com espumante e café da manhã na suíte presidencial.",
+      "title": "Noite de Núpcias dos Sonhos",
+      "description": "Hospedagem especial com espumante e café da manhã para descansarmos após a festa.",
       "category": "honeymoon",
       "price": 650,
-      "imageUrl": "/src/assets/images/wedding_venue_estate_1790250419971.jpg",
+      "imageUrl": "svg:suite",
       "isPopular": true,
       "totalReceived": 650
     },
     {
       "id": "gift4",
-      "title": "Café da Manhã Romântico na Cama",
-      "description": "Croissants frescos, frutas da estação e sucos naturais durante a viagem.",
+      "title": "Café da Manhã Especial na Cama",
+      "description": "Croissants frescos, frutas da estação e café quentinho na viagem.",
       "category": "experiences",
       "price": 120,
-      "imageUrl": "/src/assets/images/wedding_honeymoon_gift_1790250430010.jpg",
-      "totalReceived": 240
+      "imageUrl": "svg:coffee",
+      "totalReceived": 120
     },
     {
       "id": "gift5",
-      "title": "Máquina de Café Espresso & Cappuccino",
-      "description": "Para começarmos cada manhã com o aroma perfeito de café na casa nova.",
+      "title": "Enxoval & Cozinha da Casa Nova",
+      "description": "Ajuda carinhosa para equiparmos cada detalhe do nosso novo lar.",
       "category": "home",
       "price": 480,
-      "imageUrl": "/src/assets/images/wedding_story_moment_1790250404025.jpg",
+      "imageUrl": "svg:home",
       "totalReceived": 480
     },
     {
       "id": "gift6",
-      "title": "Rodada de Drinks Tropicais na Praia",
-      "description": "Contribuição para animar a beira da piscina durante nossa lua de mel.",
+      "title": "Brinde de Espumante na Festa",
+      "description": "Contribuição divertida para celebrarmos na pista de dança até o amanhecer!",
       "category": "fun",
-      "price": 90,
-      "imageUrl": "/src/assets/images/wedding_honeymoon_gift_1790250430010.jpg",
-      "totalReceived": 180
+      "price": 100,
+      "imageUrl": "svg:toast",
+      "totalReceived": 100
     }
   ],
   "transactions": [
     {
-      "id": "tx_1791999130303",
-      "giftId": "gift1",
-      "giftTitle": "Passeio de Gôndola",
-      "donorName": "Teste Verificação",
-      "amount": 350,
-      "createdAt": "2026-10-14T17:32:10.303Z",
-      "status": "confirmed",
-      "paymentMethod": "CREDIT_CARD",
-      "installments": 3,
-      "installmentValue": 116.67,
-      "authCode": "TEST-CC-123456"
-    },
-    {
       "id": "tx1",
       "giftId": "gift1",
-      "giftTitle": "Passeio de Gôndola em Veneza",
+      "giftTitle": "Passeio Romântico na Lua de Mel",
       "donorName": "Carolina Mendes",
       "donorEmail": "carol.mendes@email.com",
-      "donorMessage": "Aproveitem cada segundo em Veneza, meus amores!",
+      "donorMessage": "Aproveitem cada segundo, meus amores!",
       "amount": 350,
       "createdAt": "2026-09-15T15:00:00Z",
-      "status": "confirmed"
-    },
-    {
-      "id": "tx2",
-      "giftId": "gift3",
-      "giftTitle": "Noite de Núpcias com Vista Panorâmica",
-      "donorName": "Roberto Alcantara",
-      "donorEmail": "roberto.alcantara@email.com",
-      "donorMessage": "Um brinde ao casal! Muito sucesso nessa nova fase.",
-      "amount": 650,
-      "createdAt": "2026-09-18T11:00:00Z",
-      "status": "confirmed"
-    },
-    {
-      "id": "tx3",
-      "giftId": "gift5",
-      "giftTitle": "Máquina de Café Espresso & Cappuccino",
-      "donorName": "Lucas Brandão",
-      "donorEmail": "lucas.brandao@email.com",
-      "donorMessage": "Quando for visitar vocês na casa nova quero meu espresso caprichado!",
-      "amount": 480,
-      "createdAt": "2026-09-20T19:30:00Z",
-      "status": "confirmed"
+      "status": "confirmed",
+      "paymentMethod": "PIX"
     }
   ],
-  "tasks": [
-    {
-      "id": "t1",
-      "title": "Definir local da Cerimônia e Recepção",
-      "category": "12_months",
-      "dueDate": "2025-10-30",
-      "completed": true,
-      "assignedTo": "Ambos",
-      "priority": "high"
-    },
-    {
-      "id": "t2",
-      "title": "Contratar serviço de Fotografia e Vídeo",
-      "category": "12_months",
-      "dueDate": "2025-11-20",
-      "completed": true,
-      "assignedTo": "Noiva",
-      "priority": "high"
-    },
-    {
-      "id": "t3",
-      "title": "Degustação e fechamento do Buffet e Bebidas",
-      "category": "6_months",
-      "dueDate": "2026-04-15",
-      "completed": true,
-      "assignedTo": "Ambos",
-      "priority": "high"
-    },
-    {
-      "id": "t4",
-      "title": "Escolha final do Vestido da Noiva e Ajustes",
-      "category": "3_months",
-      "dueDate": "2026-07-20",
-      "completed": true,
-      "assignedTo": "Noiva",
-      "priority": "high"
-    },
-    {
-      "id": "t5",
-      "title": "Enviar Convites Oficiais e Disparar Link do RSVP",
-      "category": "3_months",
-      "dueDate": "2026-08-01",
-      "completed": true,
-      "assignedTo": "Ambos",
-      "priority": "high"
-    },
-    {
-      "id": "t6",
-      "title": "Prova final do Terno do Noivo",
-      "category": "1_month",
-      "dueDate": "2026-09-25",
-      "completed": false,
-      "assignedTo": "Noivo",
-      "priority": "medium"
-    },
-    {
-      "id": "t7",
-      "title": "Definir Mapa de Assentos e Organização das Mesas",
-      "category": "1_month",
-      "dueDate": "2026-10-10",
-      "completed": false,
-      "assignedTo": "Ambos",
-      "priority": "high"
-    },
-    {
-      "id": "t8",
-      "title": "Reunião Geral com Cerimonialista e Fornecedores",
-      "category": "week",
-      "dueDate": "2026-10-18",
-      "completed": false,
-      "assignedTo": "Cerimonialista",
-      "priority": "high"
-    },
-    {
-      "id": "t9",
-      "title": "Retirar alianças polidas e separar documentos",
-      "category": "week",
-      "dueDate": "2026-10-22",
-      "completed": false,
-      "assignedTo": "Noivo",
-      "priority": "high"
-    }
-  ],
-  "timelineEvents": [
-    {
-      "id": "tl1",
-      "time": "11:00",
-      "title": "Início do Making Of dos Noivos",
-      "location": "Suíte Master & Sala dos Padrinhos",
-      "description": "Cabelo, maquiagem, fotos de bastidores e brinde com padrinhos.",
-      "icon": "Sparkles",
-      "isCompleted": false
-    },
-    {
-      "id": "tl2",
-      "time": "15:45",
-      "title": "Chegada dos Convidados & Recepção Acústica",
-      "location": "Jardim das Cerejeiras",
-      "description": "Água aromatizada, espumante de boas-vindas e quarteto de cordas.",
-      "icon": "Users",
-      "isCompleted": false
-    },
-    {
-      "id": "tl3",
-      "time": "16:30",
-      "title": "Início da Cerimônia Religiosa",
-      "location": "Capela dos Vinhedos",
-      "description": "Entrada do noivo, pais, padrinhos, daminhas e a grande entrada da noiva.",
-      "icon": "HeartHandshake",
-      "isCompleted": false
-    },
-    {
-      "id": "tl4",
-      "time": "17:30",
-      "title": "Sessão de Fotos Protocolares",
-      "location": "Mirante dos Vinhedos",
-      "description": "Fotos com padrinhos, pais e fotos a dois durante o pôr do sol.",
-      "icon": "Camera",
-      "isCompleted": false
-    },
-    {
-      "id": "tl5",
-      "time": "18:15",
-      "title": "Abertura do Coquetel & Ilhas Gastronômicas",
-      "location": "Varanda Panorâmica",
-      "description": "Finger foods, canapés sofisticados e bar de drinks artesanais.",
-      "icon": "Wine",
-      "isCompleted": false
-    },
-    {
-      "id": "tl6",
-      "time": "19:45",
-      "title": "Entrada Triunfal dos Noivos & Jantar",
-      "location": "Salão de Vidro",
-      "description": "Primeiro brinde oficial e serviço de jantar à la carte empratado.",
-      "icon": "Utensils",
-      "isCompleted": false
-    },
-    {
-      "id": "tl7",
-      "time": "21:30",
-      "title": "Corte do Bolo, Valsa & Abertura da Pista",
-      "location": "Pista Central Iluminada",
-      "description": "Valsa dos noivos, entrada do DJ e banda ao vivo.",
-      "icon": "Music",
-      "isCompleted": false
-    },
-    {
-      "id": "tl8",
-      "time": "23:30",
-      "title": "Momento do Buquê & Madrugada Burger",
-      "location": "Pista de Dança",
-      "description": "Lançamento do buquê e snacks da madrugada (mini hambúrgueres e churros).",
-      "icon": "PartyPopper",
-      "isCompleted": false
-    }
-  ],
-  "tables": [
-    {
-      "id": "tbl1",
-      "number": 1,
-      "name": "Mesa da Família da Noiva",
-      "capacity": 10,
-      "guestIds": [
-        "g1"
-      ]
-    },
-    {
-      "id": "tbl2",
-      "number": 2,
-      "name": "Mesa da Família do Noivo",
-      "capacity": 10,
-      "guestIds": [
-        "g2"
-      ]
-    },
-    {
-      "id": "tbl3",
-      "number": 3,
-      "name": "Mesa dos Padrinhos & Amigos da Faculdade",
-      "capacity": 8,
-      "guestIds": [
-        "g3"
-      ]
-    },
-    {
-      "id": "tbl4",
-      "number": 4,
-      "name": "Mesa dos Amigos do Trabalho",
-      "capacity": 8,
-      "guestIds": []
-    },
-    {
-      "id": "tbl5",
-      "number": 5,
-      "name": "Mesa dos Amigos de Infância",
-      "capacity": 8,
-      "guestIds": []
-    }
-  ],
-  "budgetItems": [
-    {
-      "id": "b1",
-      "category": "Espaço & Locação",
-      "vendorName": "Villa Della Spina Eventos",
-      "estimatedCost": 28000,
-      "actualCost": 27500,
-      "paidAmount": 27500,
-      "status": "paid"
-    },
-    {
-      "id": "b2",
-      "category": "Buffet & Bebidas",
-      "vendorName": "Gastronomia Maison Royale",
-      "estimatedCost": 35000,
-      "actualCost": 36200,
-      "paidAmount": 25000,
-      "status": "contracted"
-    },
-    {
-      "id": "b3",
-      "category": "Decoração & Flores",
-      "vendorName": "Atelier Botânico Floral",
-      "estimatedCost": 18000,
-      "actualCost": 17800,
-      "paidAmount": 10000,
-      "status": "contracted"
-    },
-    {
-      "id": "b4",
-      "category": "Fotografia & Vídeo",
-      "vendorName": "Lumière Cinema Wedding",
-      "estimatedCost": 12000,
-      "actualCost": 11500,
-      "paidAmount": 11500,
-      "status": "paid"
-    },
-    {
-      "id": "b5",
-      "category": "Banda & DJ & Iluminação",
-      "vendorName": "Groove Wedding Live",
-      "estimatedCost": 9500,
-      "actualCost": 9000,
-      "paidAmount": 4500,
-      "status": "contracted"
-    },
-    {
-      "id": "b6",
-      "category": "Vestido & Trajes",
-      "vendorName": "Haute Couture Noivas",
-      "estimatedCost": 14000,
-      "actualCost": 13800,
-      "paidAmount": 13800,
-      "status": "paid"
-    },
-    {
-      "id": "b7",
-      "category": "Cerimonial & Assessoria",
-      "vendorName": "Elegance Assessoria VIP",
-      "estimatedCost": 7500,
-      "actualCost": 7500,
-      "paidAmount": 5000,
-      "status": "contracted"
-    }
-  ],
-  "siteVisits": 147,
-  "lastPublishedAt": "2026-10-14T18:17:10.619Z"
+  "tasks": [],
+  "timelineEvents": [],
+  "tables": [],
+  "budgetItems": [],
+  "siteVisits": 148,
+  "lastPublishedAt": "2026-12-07T17:30:00.000Z"
 }

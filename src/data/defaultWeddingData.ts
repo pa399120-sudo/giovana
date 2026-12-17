@@ -1,5 +1,7 @@
 import { CoupleProfile, GiftItem, GiftTransaction, Guest, MessageItem, WeddingData } from '../types/wedding';
 import { AUTHORITATIVE_PIX_CONFIG } from '../utils/pix';
+import { WEDDING_FAMILY_GUESTS } from './weddingGuestsList';
+import { WEDDING_GIFTS_LIST } from './weddingGiftsList';
 
 export const DEFAULT_PROFILE: CoupleProfile = {
   partner1: 'Giovana',
@@ -13,26 +15,27 @@ export const DEFAULT_PROFILE: CoupleProfile = {
   storyImage: '',
   venueImage: '',
   monogram: 'G & A',
-  rsvpDeadline: '2027-04-01',
+  rsvpDeadline: '2027-04-05',
   ceremonyTime: '16:30',
-  ceremonyVenue: 'A Fazendinha',
-  ceremonyAddress: 'Josafá Abreu, 169 - São João 1',
-  ceremonyMapUrl: 'https://maps.google.com/?q=Josafa+abreu+169+Sao+Joao+1',
+  ceremonyVenue: 'Espaço A Fazendinha',
+  ceremonyAddress: 'Josafá Abreu 169, São João 1, Prudente de Morais - MG',
+  ceremonyMapUrl: 'https://maps.google.com/?q=Josafa+Abreu+169,+Prudente+de+Morais+-+MG',
   receptionTime: '18:00',
-  receptionVenue: 'A Fazendinha',
+  receptionVenue: 'Espaço A Fazendinha',
   receptionAddress: 'Mesmo local da cerimônia',
-  receptionMapUrl: 'https://maps.google.com/?q=Josafa+abreu+169+Sao+Joao+1',
-  dressCode: 'Passeio Completo / Social Elegante',
+  receptionMapUrl: 'https://maps.google.com/?q=Josafa+Abreu+169,+Prudente+de+Morais+-+MG',
+  dressCode: 'Traje Esporte Fino',
   dressCodeDescription:
-    'Sugerimos tons suaves e tecidos fluidos. Mulheres: vestidos longos ou midi elegantes. Homens: terno completo ou blazer com camisa social.',
+    'Queremos ver todo mundo confortável e lindo! Sintam-se livres para escolher o modelo que preferirem, pedimos apenas que evitem usar as cores: BRANCO, AMARELO, NUDE E AZUL.',
   dressCodePalette: ['#8B6E4E', '#C5A059', '#A3B18A', '#5B4636', '#2E1E16'],
   dressCodeForbiddenPalette: [
     { name: 'Branco', color: '#FFFFFF', reason: 'Exclusivo da Noiva' },
-    { name: 'Amarelo', color: '#F1F797', reason: 'Reservado ao Altar' },
-    { name: 'Champanhe / Bege / Nude', color: '#F0E7C7', reason: 'Exclusivo da Noiva' },
+    { name: 'Amarelo', color: '#ECE39F', reason: 'Evitar no evento' },
+    { name: 'Nude', color: '#B59B82', reason: 'Evitar no evento' },
+    { name: 'Azul', color: '#4B6F93', reason: 'Reservado ao cortejo' },
   ],
   dressCodeForbiddenNotes:
-    'Com todo o nosso carinho, pedimos a gentileza de reservar os tons de branco, amarelo e champanhe exclusivamente para a noiva e para as mulheres que estarão ao lado dela no altar.',
+    'Sintam-se livres para escolher o modelo que preferirem, pedimos apenas que evitem usar as cores branco, amarelo, nude e azul.',
   pixKeyType: AUTHORITATIVE_PIX_CONFIG.pixKeyType,
   pixKey: AUTHORITATIVE_PIX_CONFIG.pixKey,
   pixAccountName: AUTHORITATIVE_PIX_CONFIG.pixAccountName,
@@ -54,77 +57,7 @@ export const DEFAULT_PROFILE: CoupleProfile = {
   lastPublishedAt: '2026-12-07T17:30:00.000Z',
 };
 
-export const DEFAULT_GUESTS: Guest[] = [
-  {
-    id: 'g_pedro_mary',
-    name: 'Casal Pedro & Mary',
-    email: 'pedro.silva@email.com',
-    phone: '(31) 98888-2233',
-    status: 'pending',
-    adultsCount: 2,
-    childrenCount: 0,
-    companionNames: [],
-    allowedMembers: ['Pedro Silva', 'Mary Santos'],
-    confirmedMembers: [],
-    isStrictNominal: true,
-    maxGuests: 2,
-    invitationCode: 'PEDRO-MARY',
-    notes: 'Convite Nominal - Pedro & Mary',
-  },
-  {
-    id: 'g1',
-    name: 'Carolina Mendes & Família',
-    email: 'carol.mendes@email.com',
-    phone: '(31) 98765-4321',
-    status: 'confirmed',
-    adultsCount: 2,
-    childrenCount: 1,
-    companionNames: ['Eduardo Mendes', 'Sofia Mendes (6 anos)'],
-    allowedMembers: ['Carolina Mendes', 'Eduardo Mendes', 'Sofia Mendes'],
-    confirmedMembers: ['Carolina Mendes', 'Eduardo Mendes', 'Sofia Mendes'],
-    isStrictNominal: true,
-    maxGuests: 3,
-    invitationCode: 'CAROLINA-MENDES',
-    dietaryRestrictions: 'Sem glúten',
-    tableNumber: '1',
-    songRequest: 'Henrique e Juliano - Universo Conspirou',
-    notes: 'Madrinha da Noiva',
-    confirmedAt: '2026-09-15T14:30:00Z',
-  },
-  {
-    id: 'g2',
-    name: 'Roberto Alcantara & Lucia',
-    email: 'roberto.alcantara@email.com',
-    phone: '(31) 99887-1122',
-    status: 'confirmed',
-    adultsCount: 2,
-    childrenCount: 0,
-    companionNames: ['Lucia Alcantara'],
-    allowedMembers: ['Roberto Alcantara', 'Lucia Alcantara'],
-    confirmedMembers: ['Roberto Alcantara', 'Lucia Alcantara'],
-    isStrictNominal: true,
-    maxGuests: 2,
-    invitationCode: 'ROBERTO-ALCANTARA',
-    tableNumber: '2',
-    confirmedAt: '2026-09-18T10:15:00Z',
-  },
-  {
-    id: 'g3',
-    name: 'Lucas Brandão & Acompanhante',
-    email: 'lucas.brandao@email.com',
-    phone: '(31) 97654-3210',
-    status: 'pending',
-    adultsCount: 2,
-    childrenCount: 0,
-    companionNames: ['Beatriz Ramos'],
-    allowedMembers: ['Lucas Brandão', 'Beatriz Ramos'],
-    confirmedMembers: [],
-    isStrictNominal: false,
-    maxGuests: 2,
-    invitationCode: 'LUCAS-BRANDAO',
-    notes: 'Padrinho do Noivo',
-  },
-];
+export const DEFAULT_GUESTS: Guest[] = WEDDING_FAMILY_GUESTS;
 
 export const DEFAULT_MESSAGES: MessageItem[] = [
   {
@@ -151,80 +84,9 @@ export const DEFAULT_MESSAGES: MessageItem[] = [
   },
 ];
 
-export const DEFAULT_GIFTS: GiftItem[] = [
-  {
-    id: 'gift1',
-    title: 'Passeio Romântico na Lua de Mel',
-    description: 'Um momento especial a dois para celebrarmos o início da nossa vida de casados.',
-    category: 'honeymoon',
-    price: 350,
-    imageUrl: 'svg:honeymoon',
-    isPopular: true,
-    totalReceived: 350,
-  },
-  {
-    id: 'gift2',
-    title: 'Jantar Especial à Luz de Velas',
-    description: 'Massa artesanal, vinho e um brinde ao nosso novo capítulo juntos.',
-    category: 'experiences',
-    price: 280,
-    imageUrl: 'svg:dinner',
-    isPopular: true,
-    totalReceived: 280,
-  },
-  {
-    id: 'gift3',
-    title: 'Noite de Núpcias dos Sonhos',
-    description: 'Hospedagem especial com espumante e café da manhã para descansarmos após a festa.',
-    category: 'honeymoon',
-    price: 650,
-    imageUrl: 'svg:suite',
-    isPopular: true,
-    totalReceived: 650,
-  },
-  {
-    id: 'gift4',
-    title: 'Café da Manhã Especial na Cama',
-    description: 'Croissants frescos, frutas da estação e café quentinho na viagem.',
-    category: 'experiences',
-    price: 120,
-    imageUrl: 'svg:coffee',
-    totalReceived: 120,
-  },
-  {
-    id: 'gift5',
-    title: 'Enxoval & Cozinha da Casa Nova',
-    description: 'Ajuda carinhosa para equiparmos cada detalhe do nosso novo lar.',
-    category: 'home',
-    price: 480,
-    imageUrl: 'svg:home',
-    totalReceived: 480,
-  },
-  {
-    id: 'gift6',
-    title: 'Brinde de Espumante na Festa',
-    description: 'Contribuição divertida para celebrarmos na pista de dança até o amanhecer!',
-    category: 'fun',
-    price: 100,
-    imageUrl: 'svg:toast',
-    totalReceived: 100,
-  },
-];
+export const DEFAULT_GIFTS: GiftItem[] = WEDDING_GIFTS_LIST;
 
-export const DEFAULT_TRANSACTIONS: GiftTransaction[] = [
-  {
-    id: 'tx1',
-    giftId: 'gift1',
-    giftTitle: 'Passeio Romântico na Lua de Mel',
-    donorName: 'Carolina Mendes',
-    donorEmail: 'carol.mendes@email.com',
-    donorMessage: 'Aproveitem cada segundo, meus amores!',
-    amount: 350,
-    createdAt: '2026-09-15T15:00:00Z',
-    status: 'confirmed',
-    paymentMethod: 'PIX',
-  },
-];
+export const DEFAULT_TRANSACTIONS: GiftTransaction[] = [];
 
 export const DEFAULT_WEDDING_DATA: WeddingData = {
   profile: DEFAULT_PROFILE,

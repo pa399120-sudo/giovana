@@ -9,6 +9,7 @@ import {
   onSnapshot,
   query,
   setDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType, testConnection } from '../lib/firebase';
 import {
@@ -48,11 +49,66 @@ interface WeddingContextValue {
     tx: Omit<GiftTransaction, 'id' | 'createdAt' | 'status'>
   ) => Promise<GiftTransaction>;
   resetPixToOfficialInter: () => Promise<void>;
+  syncFamilyListToCloud: () => Promise<number>;
+  syncGiftListToCloud: () => Promise<number>;
 }
 
 const WeddingContext = createContext<WeddingContextValue | undefined>(undefined);
 
-const LOCAL_CACHE_KEY = 'ga_wedding_cache_v3';
+const LOCAL_CACHE_KEY = 'ga_wedding_cache_v6';
+
+const LEGACY_DEMO_TX_IDS = new Set(['tx1', 'tx2', 'tx3', 'tx_1791999130303']);
+const LEGACY_DEMO_GUEST_IDS = new Set(['g_pedro_mary', 'g1', 'g2', 'g3']);
+const LEGACY_DEMO_GIFT_IDS = new Set(['gift1', 'gift2', 'gift3', 'gift4', 'gift5', 'gift6']);
+
+function mergeGuestsWithFamilies(cloudGuests: Guest[]): Guest[] {
+  const cloudMap = new Map<string, Guest>();
+  const customExtras: Guest[] = [];
+
+  for (const g of cloudGuests) {
+    if (!g || !g.id || LEGACY_DEMO_GUEST_IDS.has(g.id)) continue;
+    cloudMap.set(g.id, g);
+  }
+
+  const mergedFamilies = DEFAULT_GUESTS.map((fam) => cloudMap.get(fam.id) ?? fam);
+  const defaultIds = new Set(DEFAULT_GUESTS.map((fam) => fam.id));
+
+  for (const g of cloudMap.values()) {
+    if (!defaultIds.has(g.id)) {
+      customExtras.push(g);
+    }
+  }
+
+  return [...customExtras, ...mergedFamilies];
+}
+
+function mergeGiftsWithCatalog(cloudGifts: GiftItem[]): GiftItem[] {
+  const cloudMap = new Map<string, GiftItem>();
+  const customExtras: GiftItem[] = [];
+
+  for (const g of cloudGifts) {
+    if (!g || !g.id || LEGACY_DEMO_GIFT_IDS.has(g.id)) continue;
+    cloudMap.set(g.id, normalizeGift(g));
+  }
+
+  const mergedCatalog = DEFAULT_GIFTS.map((item) => cloudMap.get(item.id) ?? item);
+  const defaultIds = new Set(DEFAULT_GIFTS.map((item) => item.id));
+
+  for (const g of cloudMap.values()) {
+    if (!defaultIds.has(g.id)) {
+      customExtras.push(g);
+    }
+  }
+
+  return [...customExtras, ...mergedCatalog];
+}
+
+function isRealTransaction(tx: GiftTransaction): boolean {
+  if (!tx || !tx.id) return false;
+  if (LEGACY_DEMO_TX_IDS.has(tx.id)) return false;
+  if (tx.donorName?.trim().toLowerCase() === 'teste verificação') return false;
+  return true;
+}
 
 function sanitizeId(raw: string, prefix: string): string {
   const cleaned = raw.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 120);
@@ -85,6 +141,27 @@ function normalizeProfile(raw: Partial<CoupleProfile> | null | undefined): Coupl
   if (merged.heroImage?.startsWith('/src/assets/images/')) merged.heroImage = '';
   if (merged.storyImage?.startsWith('/src/assets/images/')) merged.storyImage = '';
   if (merged.venueImage?.startsWith('/src/assets/images/')) merged.venueImage = '';
+
+  // Upgrade legacy template dress code & venue placeholders to match printed invitation
+  if (
+    merged.dressCodeDescription?.startsWith('Sugerimos tons suaves') ||
+    !merged.dressCodeDescription
+  ) {
+    merged.dressCode = DEFAULT_PROFILE.dressCode;
+    merged.dressCodeDescription = DEFAULT_PROFILE.dressCodeDescription;
+    merged.dressCodeForbiddenPalette = DEFAULT_PROFILE.dressCodeForbiddenPalette;
+    merged.dressCodeForbiddenNotes = DEFAULT_PROFILE.dressCodeForbiddenNotes;
+  }
+  if (merged.ceremonyVenue?.toLowerCase() === 'a fazendinha') {
+    merged.ceremonyVenue = DEFAULT_PROFILE.ceremonyVenue;
+    merged.receptionVenue = DEFAULT_PROFILE.receptionVenue;
+  }
+  if (merged.ceremonyAddress?.includes('Josafa abreu') || merged.ceremonyAddress === 'Josafá Abreu, 169 - São João 1') {
+    merged.ceremonyAddress = DEFAULT_PROFILE.ceremonyAddress;
+  }
+  if (!merged.rsvpDeadline || merged.rsvpDeadline === '2027-04-01') {
+    merged.rsvpDeadline = DEFAULT_PROFILE.rsvpDeadline;
+  }
 
   return merged;
 }
@@ -186,10 +263,12 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (cached && mounted) {
           const parsed = JSON.parse(cached);
           if (parsed.profile) setProfile(normalizeProfile(parsed.profile));
-          if (Array.isArray(parsed.guests) && parsed.guests.length > 0) setGuests(parsed.guests);
+          if (Array.isArray(parsed.guests) && parsed.guests.length > 0) {
+            setGuests(mergeGuestsWithFamilies(parsed.guests));
+          }
           if (Array.isArray(parsed.messages) && parsed.messages.length > 0) setMessages(parsed.messages);
           if (Array.isArray(parsed.giftItems) && parsed.giftItems.length > 0) {
-            setGiftItems(parsed.giftItems.map(normalizeGift));
+            setGiftItems(mergeGiftsWithCatalog(parsed.giftItems));
           }
           if (Array.isArray(parsed.transactions)) setTransactions(parsed.transactions);
         }
@@ -202,7 +281,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
         const [profileSnap, guestsSnap, messagesSnap, giftsSnap, txSnap] = await Promise.all([
           getDoc(doc(db, 'wedding_settings', 'profile')),
-          getDocs(query(collection(db, 'guests'), limit(200))),
+          getDocs(query(collection(db, 'guests'), limit(500))),
           getDocs(query(collection(db, 'messages'), limit(200))),
           getDocs(query(collection(db, 'gift_items'), limit(200))),
           getDocs(query(collection(db, 'transactions'), limit(200))),
@@ -214,9 +293,8 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ? normalizeProfile(profileSnap.data() as CoupleProfile)
           : DEFAULT_PROFILE;
 
-        const nextGuests = !guestsSnap.empty
-          ? guestsSnap.docs.map((d) => d.data() as Guest)
-          : DEFAULT_GUESTS;
+        const cloudGuests = !guestsSnap.empty ? guestsSnap.docs.map((d) => d.data() as Guest) : [];
+        const nextGuests = mergeGuestsWithFamilies(cloudGuests);
 
         const nextMessages = !messagesSnap.empty
           ? (messagesSnap.docs.map((d) => d.data() as MessageItem).sort((a, b) =>
@@ -224,14 +302,16 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             ))
           : DEFAULT_MESSAGES;
 
-        const nextGifts = !giftsSnap.empty
+        const cloudGifts = !giftsSnap.empty
           ? giftsSnap.docs.map((d) => normalizeGift(d.data() as GiftItem))
-          : DEFAULT_GIFTS;
+          : [];
+        const nextGifts = mergeGiftsWithCatalog(cloudGifts);
 
         const nextTransactions = !txSnap.empty
-          ? (txSnap.docs.map((d) => d.data() as GiftTransaction).sort((a, b) =>
-              b.createdAt.localeCompare(a.createdAt)
-            ))
+          ? txSnap.docs
+              .map((d) => d.data() as GiftTransaction)
+              .filter(isRealTransaction)
+              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
           : DEFAULT_TRANSACTIONS;
 
         setProfile(nextProfile);
@@ -269,9 +349,26 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     );
 
+    const txQuery = query(collection(db, 'transactions'), limit(200));
+    const unsubscribeTx = onSnapshot(
+      txQuery,
+      (snap) => {
+        if (!mounted) return;
+        const liveTx = snap.docs
+          .map((d) => d.data() as GiftTransaction)
+          .filter(isRealTransaction)
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        setTransactions(liveTx);
+      },
+      (error) => {
+        console.warn('Firestore live transactions listener fallback:', error);
+      }
+    );
+
     return () => {
       mounted = false;
       unsubscribeProfile();
+      unsubscribeTx();
     };
   }, []);
 
@@ -299,10 +396,9 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   };
 
-  const upsertGuest = async (guest: Guest) => {
-    setIsSyncing(true);
+  const buildCleanGuest = (guest: Guest): Guest => {
     const id = sanitizeId(guest.id, 'guest');
-    const cleanGuest: Guest = {
+    return {
       id,
       name: (guest.name || 'Convidado').slice(0, 200),
       email: (guest.email || '').slice(0, 200),
@@ -322,6 +418,12 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       notes: (guest.notes || '').slice(0, 1000),
       confirmedAt: (guest.confirmedAt || '').slice(0, 50),
     };
+  };
+
+  const upsertGuest = async (guest: Guest) => {
+    setIsSyncing(true);
+    const cleanGuest = buildCleanGuest(guest);
+    const id = cleanGuest.id;
 
     const nextGuests = guests.some((g) => g.id === id)
       ? guests.map((g) => (g.id === id ? cleanGuest : g))
@@ -334,6 +436,30 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       await setDoc(doc(db, 'guests', id), cleanGuest);
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `guests/${id}`);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  const syncFamilyListToCloud = async (): Promise<number> => {
+    setIsSyncing(true);
+    const listToSync = guests.filter((g) => !LEGACY_DEMO_GUEST_IDS.has(g.id));
+    setGuests(listToSync);
+    persistLocalCache({ profile, guests: listToSync, messages, giftItems, transactions });
+
+    try {
+      const batch = writeBatch(db);
+      for (const fam of listToSync) {
+        const clean = buildCleanGuest(fam);
+        batch.set(doc(db, 'guests', clean.id), clean);
+      }
+      for (const legacyId of LEGACY_DEMO_GUEST_IDS) {
+        batch.delete(doc(db, 'guests', legacyId));
+      }
+      await batch.commit();
+      return listToSync.length;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'guests/batch_sync');
     } finally {
       setIsSyncing(false);
     }
@@ -484,6 +610,48 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
+  const syncGiftListToCloud = async (): Promise<number> => {
+    setIsSyncing(true);
+    const listToSync = giftItems
+      .filter((g) => !LEGACY_DEMO_GIFT_IDS.has(g.id))
+      .map(normalizeGift);
+    setGiftItems(listToSync);
+    persistLocalCache({ profile, guests, messages, giftItems: listToSync, transactions });
+
+    try {
+      const batch = writeBatch(db);
+      for (const item of listToSync) {
+        const cleanPaymentLink =
+          item.paymentLink && item.paymentLink.trim().startsWith('https://')
+            ? item.paymentLink.trim().slice(0, 500)
+            : '';
+        const cleanGift: GiftItem = {
+          id: sanitizeId(item.id, 'gift'),
+          title: (item.title || 'Presente Especial').trim().slice(0, 200),
+          description: (item.description || '').trim().slice(0, 500),
+          price: Math.max(1, Math.min(100000, Number(item.price) || 50)),
+          category: ['honeymoon', 'home', 'experiences', 'fun'].includes(item.category)
+            ? item.category
+            : 'home',
+          imageUrl: (item.imageUrl || 'svg:home').slice(0, 490000),
+          isPopular: Boolean(item.isPopular),
+          totalReceived: Math.max(0, Number(item.totalReceived) || 0),
+          paymentLink: cleanPaymentLink,
+        };
+        batch.set(doc(db, 'gift_items', cleanGift.id), cleanGift);
+      }
+      for (const legacyId of LEGACY_DEMO_GIFT_IDS) {
+        batch.delete(doc(db, 'gift_items', legacyId));
+      }
+      await batch.commit();
+      return listToSync.length;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'gift_items/batch_sync');
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   const recordGiftPayment = async (
     tx: Omit<GiftTransaction, 'id' | 'createdAt' | 'status'>
   ): Promise<GiftTransaction> => {
@@ -492,6 +660,13 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const donorName = tx.donorName.trim().slice(0, 200);
     const safeDonorName = donorName.length >= 2 ? donorName : 'Convidado Especial';
     const amount = Math.max(1, Math.min(100000, Number(tx.amount) || 1));
+
+    const generatedCode =
+      tx.authCode ||
+      `${tx.paymentMethod === 'CREDIT_CARD' ? 'CC' : 'PIX'}-${Math.random()
+        .toString(36)
+        .slice(2, 8)
+        .toUpperCase()}`;
 
     const cleanTx: GiftTransaction = {
       id,
@@ -510,7 +685,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       ...(tx.installmentValue
         ? { installmentValue: Math.max(1, Math.min(100000, Number(tx.installmentValue))) }
         : {}),
-      ...(tx.authCode ? { authCode: tx.authCode.slice(0, 100) } : {}),
+      authCode: generatedCode.slice(0, 100),
       ...(tx.cardBrand ? { cardBrand: tx.cardBrand.slice(0, 50) } : {}),
     };
 
@@ -576,6 +751,8 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         deleteGift,
         recordGiftPayment,
         resetPixToOfficialInter,
+        syncFamilyListToCloud,
+        syncGiftListToCloud,
       }}
     >
       {children}

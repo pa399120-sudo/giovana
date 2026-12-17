@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Check, CheckCircle2, Search, UserCheck, Users } from 'lucide-react';
 import { useWedding } from '../context/WeddingContext';
 import { Guest, GuestStatus } from '../types/wedding';
+import { BotanicalDivider, CallaLilyCorner } from './BotanicalOrnament';
 
 export const RsvpSection: React.FC = () => {
   const { guests, profile, upsertGuest } = useWedding();
@@ -21,15 +22,30 @@ export const RsvpSection: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  const normalizeText = (value: string) =>
+    value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+
   const matchingGuests = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = normalizeText(searchQuery);
     if (!q) return [];
-    return guests.filter(
-      (g) =>
-        g.name.toLowerCase().includes(q) ||
-        (g.invitationCode || '').toLowerCase().includes(q) ||
-        (g.allowedMembers || []).some((m) => m.toLowerCase().includes(q))
-    );
+    const filtered = guests.filter((g) => {
+      const repMatch = normalizeText(g.name).includes(q);
+      const codeMatch = normalizeText(g.invitationCode || '').includes(q);
+      const notesMatch = normalizeText(g.notes || '').includes(q);
+      const memberMatch = (g.allowedMembers || []).some((m) => normalizeText(m).includes(q));
+      return repMatch || codeMatch || notesMatch || memberMatch;
+    });
+
+    return filtered.sort((a, b) => {
+      const aRep = normalizeText(a.name).startsWith(q) ? 0 : 1;
+      const bRep = normalizeText(b.name).startsWith(q) ? 0 : 1;
+      if (aRep !== bRep) return aRep - bRep;
+      return a.name.localeCompare(b.name, 'pt-BR');
+    });
   }, [guests, searchQuery]);
 
   const handleSelectGuest = (guest: Guest) => {
@@ -139,23 +155,25 @@ export const RsvpSection: React.FC = () => {
   }, [profile.rsvpDeadline]);
 
   return (
-    <section id="rsvp" className="py-20 px-4 sm:px-6 bg-[#F4EFE6]/70 border-y border-[#E6DFD3]">
-      <div className="max-w-3xl mx-auto">
-        <div className="text-center mb-10">
-          <p className="text-xs tracking-[0.26em] uppercase text-[#8B6E4E] mb-3">
+    <section id="rsvp" className="relative overflow-hidden py-20 px-4 sm:px-6 scroll-mt-20">
+      <div className="relative z-10 max-w-3xl mx-auto">
+        <div className="text-center mb-8 space-y-3 bg-[#FAF7F2]/88 backdrop-blur-sm border border-[#E6DFD3]/90 rounded-3xl px-6 sm:px-10 py-6 shadow-xs">
+          <p className="text-xs tracking-[0.26em] uppercase text-[#8B6E4E]">
             Confirmação de Presença · Até {deadlineFormatted}
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#2E1E16]">
             Confirme sua Presença
           </h2>
-          <p className="text-sm sm:text-base text-[#5B4636] mt-3 max-w-xl mx-auto">
+          <BotanicalDivider />
+          <p className="text-sm sm:text-base text-[#5B4636] max-w-xl mx-auto">
             Digite seu nome ou o código do seu convite nominal para confirmar quem irá celebrar este dia conosco.
           </p>
         </div>
 
-        <div className="bg-white border border-[#E6DFD3] rounded-2xl p-6 sm:p-8 shadow-xs">
+        <div className="relative overflow-hidden bg-white/92 backdrop-blur-sm border border-[#E6DFD3] rounded-3xl p-6 sm:p-8 shadow-sm">
+          <CallaLilyCorner className="w-36 sm:w-44 absolute -bottom-10 -right-8 -rotate-[18deg] scale-x-[-1] opacity-35 sm:opacity-55" />
           {/* Busca por convite */}
-          <div className="mb-6">
+          <div className="relative z-10 mb-6">
             <label htmlFor="rsvp-search" className="block text-xs font-medium uppercase tracking-[0.14em] text-[#5B4636] mb-2">
               Buscar Convite Nominal
             </label>
@@ -169,7 +187,7 @@ export const RsvpSection: React.FC = () => {
                   setSearchQuery(e.target.value);
                   setFeedback(null);
                 }}
-                placeholder="Ex: Pedro, Carolina Mendes ou código PEDRO-MARY"
+                placeholder="Ex: Max Vinicius, Lorena, Welerson ou código FAM-01"
                 className="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] pl-11 pr-4 py-3 text-sm text-[#2E1E16] placeholder:text-[#9A8B7A] focus:outline-none focus:border-[#8B6E4E]"
               />
             </div>
@@ -177,32 +195,52 @@ export const RsvpSection: React.FC = () => {
             {searchQuery.trim().length > 0 && (
               <div className="mt-3 space-y-2">
                 {matchingGuests.length > 0 ? (
-                  matchingGuests.map((guest) => (
-                    <button
-                      key={guest.id}
-                      type="button"
-                      onClick={() => handleSelectGuest(guest)}
-                      className={`w-full text-left px-4 py-3 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
-                        selectedGuest?.id === guest.id
-                          ? 'border-[#8B6E4E] bg-[#FAF7F2]'
-                          : 'border-[#E6DFD3] hover:bg-[#FAF7F2]'
-                      }`}
-                    >
-                      <div>
-                        <p className="font-medium text-sm text-[#2E1E16]">{guest.name}</p>
-                        <p className="text-xs text-[#7B6958]">
-                          Código: {guest.invitationCode || 'Nominal'} · Até {guest.maxGuests} pessoa(s)
-                        </p>
-                      </div>
-                      <span className="text-xs font-medium text-[#8B6E4E] whitespace-nowrap">
-                        {guest.status === 'confirmed'
-                          ? 'Confirmado'
-                          : guest.status === 'declined'
-                          ? 'Não irá'
-                          : 'Selecionar'}
-                      </span>
-                    </button>
-                  ))
+                  <>
+                    {matchingGuests.slice(0, 12).map((guest) => {
+                      const members = guest.allowedMembers?.length
+                        ? guest.allowedMembers
+                        : [guest.name];
+                      return (
+                        <button
+                          key={guest.id}
+                          type="button"
+                          onClick={() => handleSelectGuest(guest)}
+                          className={`w-full text-left px-4 py-3 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
+                            selectedGuest?.id === guest.id
+                              ? 'border-[#8B6E4E] bg-[#FAF7F2]'
+                              : 'border-[#E6DFD3] hover:bg-[#FAF7F2]'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="font-medium text-sm text-[#2E1E16]">
+                              {guest.invitationCode ? `${guest.invitationCode} · ` : ''}
+                              {guest.name}{' '}
+                              <span className="text-[11px] font-normal text-[#8B6E4E]">
+                                (Representante)
+                              </span>
+                            </p>
+                            <p className="text-xs text-[#7B6958] truncate">
+                              {members.length > 1
+                                ? `Integrantes (${guest.maxGuests}): ${members.join(', ')}`
+                                : `Convite individual · ${guest.maxGuests} pessoa`}
+                            </p>
+                          </div>
+                          <span className="text-xs font-medium text-[#8B6E4E] whitespace-nowrap shrink-0">
+                            {guest.status === 'confirmed'
+                              ? 'Confirmado'
+                              : guest.status === 'declined'
+                              ? 'Não irá'
+                              : 'Selecionar'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                    {matchingGuests.length > 12 && (
+                      <p className="text-[11px] text-[#8B6E4E] text-center pt-1">
+                        Mostrando 12 de {matchingGuests.length} famílias encontradas — digite mais letras para refinar.
+                      </p>
+                    )}
+                  </>
                 ) : (
                   <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <p className="text-xs text-[#5B4636]">
@@ -238,15 +276,18 @@ export const RsvpSection: React.FC = () => {
           </div>
 
           {(selectedGuest || isManualMode) && (
-            <form onSubmit={handleSubmit} className="space-y-5 pt-5 border-t border-[#ECE5D9]">
+            <form onSubmit={handleSubmit} className="relative z-10 space-y-5 pt-5 border-t border-[#ECE5D9]">
               {selectedGuest ? (
                 <div className="flex items-center justify-between gap-3 bg-[#FAF7F2] px-4 py-3 rounded-xl border border-[#E6DFD3]">
                   <div className="flex items-center gap-3">
                     <UserCheck className="w-5 h-5 text-[#8B6E4E]" />
                     <div>
-                      <p className="font-medium text-sm text-[#2E1E16]">{selectedGuest.name}</p>
+                      <p className="font-medium text-sm text-[#2E1E16]">
+                        {selectedGuest.invitationCode ? `${selectedGuest.invitationCode} · ` : ''}
+                        {selectedGuest.name}
+                      </p>
                       <p className="text-xs text-[#7B6958]">
-                        Limite do convite: {selectedGuest.maxGuests} pessoa(s)
+                        Representante da família · {selectedGuest.maxGuests} pessoa(s) no convite
                       </p>
                     </div>
                   </div>
@@ -325,7 +366,16 @@ export const RsvpSection: React.FC = () => {
                                   : 'border-[#E6DFD3] bg-white text-[#7B6958]'
                               }`}
                             >
-                              <span>{member}</span>
+                              <span>
+                                {member}
+                                {selectedGuest.allowedMembers &&
+                                selectedGuest.allowedMembers.length > 1 &&
+                                member === selectedGuest.name ? (
+                                  <span className="text-[11px] text-[#8B6E4E] ml-1.5">
+                                    (Representante)
+                                  </span>
+                                ) : null}
+                              </span>
                               {checked && <Check className="w-4 h-4 text-[#8B6E4E]" />}
                             </button>
                           );

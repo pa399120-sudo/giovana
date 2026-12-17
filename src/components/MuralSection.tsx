@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Heart, MessageSquareHeart, Pin, Send } from 'lucide-react';
 import { useWedding } from '../context/WeddingContext';
+import { BotanicalDivider } from './BotanicalOrnament';
 
 export const MuralSection: React.FC = () => {
   const { messages, addMessage, likeMessage } = useWedding();
@@ -38,16 +39,17 @@ export const MuralSection: React.FC = () => {
   };
 
   return (
-    <section id="recados" className="py-20 px-4 sm:px-6 bg-[#FAF7F2]">
-      <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-12">
-          <p className="text-xs tracking-[0.26em] uppercase text-[#8B6E4E] mb-3">
+    <section id="recados" className="relative overflow-hidden py-20 px-4 sm:px-6 scroll-mt-20">
+      <div className="relative z-10 max-w-5xl mx-auto">
+        <div className="relative overflow-hidden max-w-2xl mx-auto text-center mb-12 space-y-3 bg-[#FAF7F2]/88 backdrop-blur-sm border border-[#E6DFD3]/90 rounded-3xl px-6 sm:px-10 py-6 shadow-xs">
+          <p className="relative z-10 text-xs tracking-[0.26em] uppercase text-[#8B6E4E]">
             Palavras de Carinho
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#2E1E16]">
+          <h2 className="relative z-10 font-serif text-3xl sm:text-4xl font-semibold text-[#2E1E16]">
             Mural de Recados
           </h2>
-          <p className="text-sm sm:text-base text-[#5B4636] mt-3 max-w-xl mx-auto">
+          <BotanicalDivider className="relative z-10" />
+          <p className="relative z-10 text-sm sm:text-base text-[#5B4636] max-w-xl mx-auto">
             Deixe uma bênção, uma lembrança ou um voto especial para acompanharmos até o altar.
           </p>
         </div>
@@ -56,7 +58,7 @@ export const MuralSection: React.FC = () => {
           {/* Formulário */}
           <form
             onSubmit={handleSubmit}
-            className="lg:col-span-5 bg-white border border-[#E6DFD3] rounded-2xl p-6 shadow-xs space-y-4"
+            className="relative overflow-hidden lg:col-span-5 bg-white/92 backdrop-blur-sm border border-[#E6DFD3] rounded-2xl p-6 shadow-xs space-y-4"
           >
             <div className="flex items-center gap-2.5 text-[#2E1E16]">
               <MessageSquareHeart className="w-5 h-5 text-[#8B6E4E]" />
@@ -115,7 +117,7 @@ export const MuralSection: React.FC = () => {
             {visibleMessages.map((msg) => (
               <article
                 key={msg.id}
-                className="bg-white border border-[#E6DFD3] rounded-2xl p-6 shadow-xs"
+                className="bg-white/92 backdrop-blur-sm border border-[#E6DFD3] rounded-2xl p-6 shadow-xs"
               >
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div>

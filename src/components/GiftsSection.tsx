@@ -1,12 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { Gift, QrCode } from 'lucide-react';
+import { Gift, QrCode, Search } from 'lucide-react';
 import { useWedding } from '../context/WeddingContext';
 import { GiftCategory, GiftItem } from '../types/wedding';
-import { GiftArtFallback } from './BotanicalOrnament';
+import { BotanicalDivider, CallaLilyCorner, GiftArtFallback } from './BotanicalOrnament';
 import { PaymentModal } from './PaymentModal';
 
-const CATEGORY_LABELS: Record<'all' | GiftCategory, string> = {
+type GiftFilterTab = 'all' | 'upTo250' | 'from250To600' | 'above600';
+
+const FILTER_LABELS: Record<GiftFilterTab, string> = {
   all: 'Todos',
+  upTo250: 'Até R$ 250',
+  from250To600: 'R$ 250 a R$ 600',
+  above600: 'Acima de R$ 600',
+};
+
+const CATEGORY_LABELS: Record<GiftCategory, string> = {
   honeymoon: 'Lua de Mel',
   home: 'Casa Nova',
   experiences: 'Experiências',
@@ -15,61 +23,94 @@ const CATEGORY_LABELS: Record<'all' | GiftCategory, string> = {
 
 export const GiftsSection: React.FC = () => {
   const { giftItems } = useWedding();
-  const [selectedCategory, setSelectedCategory] = useState<'all' | GiftCategory>('all');
+  const [selectedFilter, setSelectedFilter] = useState<GiftFilterTab>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [activeGift, setActiveGift] = useState<GiftItem | null>(null);
   const [customModalOpen, setCustomModalOpen] = useState(false);
   const [customAmount, setCustomAmount] = useState<number>(150);
 
   const filteredGifts = useMemo(() => {
-    if (selectedCategory === 'all') return giftItems;
-    return giftItems.filter((g) => g.category === selectedCategory);
-  }, [giftItems, selectedCategory]);
+    const q = searchQuery
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+    return giftItems.filter((g) => {
+      if (selectedFilter === 'upTo250' && g.price > 250) return false;
+      if (selectedFilter === 'from250To600' && (g.price <= 250 || g.price > 600)) return false;
+      if (selectedFilter === 'above600' && g.price <= 600) return false;
+
+      if (!q) return true;
+      const titleNorm = g.title
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      return titleNorm.includes(q);
+    });
+  }, [giftItems, selectedFilter, searchQuery]);
 
   return (
-    <section id="presentes" className="py-20 px-4 sm:px-6 bg-[#FAF7F2]">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-10">
-          <p className="text-xs tracking-[0.26em] uppercase text-[#8B6E4E] mb-3">
+    <section id="presentes" className="relative overflow-hidden py-20 px-4 sm:px-6 scroll-mt-20">
+      <div className="relative z-10 max-w-6xl mx-auto">
+        <div className="relative overflow-hidden max-w-3xl mx-auto text-center mb-10 space-y-3 bg-[#FAF7F2]/88 backdrop-blur-sm border border-[#E6DFD3]/90 rounded-3xl px-6 sm:px-10 py-6 shadow-xs">
+          <CallaLilyCorner className="w-32 sm:w-40 absolute -top-10 -right-8 rotate-[-155deg] opacity-35 sm:opacity-55" />
+          <p className="relative z-10 text-xs tracking-[0.26em] uppercase text-[#8B6E4E]">
             Carinho em forma de experiência
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#2E1E16]">
+          <h2 className="relative z-10 font-serif text-3xl sm:text-4xl font-semibold text-[#2E1E16]">
             Lista de Presentes
           </h2>
-          <p className="text-sm sm:text-base text-[#5B4636] mt-3 max-w-2xl mx-auto">
-            Sua presença já é o nosso maior presente. Caso deseje nos abençoar nesta nova fase, escolha uma cota abaixo ou contribua com qualquer valor via PIX ou cartão.
+          <BotanicalDivider className="relative z-10" />
+          <p className="relative z-10 text-sm sm:text-base text-[#5B4636] max-w-2xl mx-auto">
+            Sua presença já é o nosso maior presente. Caso deseje nos abençoar nesta nova fase, escolha um item abaixo ou contribua com qualquer valor via PIX ou cartão.
           </p>
         </div>
 
-        {/* Filtros + Contribuição livre */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        {/* Filtros + Busca + Contribuição livre */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
           <div className="flex flex-wrap items-center gap-2">
-            {(Object.keys(CATEGORY_LABELS) as Array<'all' | GiftCategory>).map((cat) => (
+            {(Object.keys(FILTER_LABELS) as GiftFilterTab[]).map((tab) => (
               <button
-                key={cat}
+                key={tab}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => setSelectedFilter(tab)}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  selectedCategory === cat
+                  selectedFilter === tab
                     ? 'bg-[#2E1E16] text-[#FAF7F2]'
                     : 'bg-white border border-[#E6DFD3] text-[#5B4636] hover:bg-[#F5EFE6]'
                 }`}
               >
-                {CATEGORY_LABELS[cat]}
+                {FILTER_LABELS[tab]}
+                {tab === 'all' ? ` (${giftItems.length})` : ''}
               </button>
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setActiveGift(null);
-              setCustomModalOpen(true);
-            }}
-            className="inline-flex items-center gap-2 rounded-full border border-[#C5A059] bg-white px-5 py-2 text-xs sm:text-sm font-medium text-[#2E1E16] hover:bg-[#F5EFE6] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <QrCode className="w-4 h-4 text-[#8B6E4E]" />
-            <span>Presentear Outro Valor</span>
-          </button>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#8B6E4E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar presente..."
+                className="w-full sm:w-56 rounded-full border border-[#D8CFC0] bg-white pl-10 pr-4 py-2 text-xs sm:text-sm text-[#2E1E16] placeholder:text-[#9A8B7A] focus:outline-none focus:border-[#8B6E4E]"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveGift(null);
+                setCustomModalOpen(true);
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#C5A059] bg-white px-5 py-2 text-xs sm:text-sm font-medium text-[#2E1E16] hover:bg-[#F5EFE6] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <QrCode className="w-4 h-4 text-[#8B6E4E]" />
+              <span>Presentear Outro Valor</span>
+            </button>
+          </div>
         </div>
 
         {/* Grid de presentes */}
@@ -77,7 +118,7 @@ export const GiftsSection: React.FC = () => {
           {filteredGifts.map((gift) => (
             <article
               key={gift.id}
-              className="group bg-white border border-[#E6DFD3] rounded-2xl overflow-hidden flex flex-col justify-between shadow-xs hover:border-[#C5A059] transition-colors"
+              className="group bg-white/92 backdrop-blur-sm border border-[#E6DFD3] rounded-2xl overflow-hidden flex flex-col justify-between shadow-xs hover:border-[#C5A059] transition-colors"
             >
               <div>
                 <div className="aspect-[4/3] w-full overflow-hidden bg-[#F5EFE6]">
@@ -89,7 +130,7 @@ export const GiftsSection: React.FC = () => {
                 </div>
                 <div className="p-6">
                   <p className="text-xs text-[#8B6E4E] mb-1">
-                    {CATEGORY_LABELS[gift.category] || 'Presente'}
+                    {CATEGORY_LABELS[gift.category] || 'Casa Nova'}
                     {gift.isPopular ? ' · Muito escolhido' : ''}
                   </p>
                   <h3 className="font-serif text-xl font-semibold text-[#2E1E16] leading-snug">

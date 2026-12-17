@@ -7,7 +7,9 @@ import {
   Lock,
   MessageSquare,
   Plus,
+  Printer,
   QrCode,
+  Receipt,
   Save,
   Settings,
   Trash2,
@@ -15,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useWedding } from '../context/WeddingContext';
-import { GiftCategory, GiftItem, Guest, PixKeyType } from '../types/wedding';
+import { GiftCategory, GiftItem, GiftTransaction, Guest, PixKeyType } from '../types/wedding';
 import { compressImageFileToDataUrl } from '../utils/imageUpload';
 import { AUTHORITATIVE_PIX_CONFIG } from '../utils/pix';
 
@@ -23,7 +25,7 @@ interface AdminPanelProps {
   onClose: () => void;
 }
 
-type AdminTab = 'overview' | 'gifts' | 'guests' | 'messages' | 'settings';
+type AdminTab = 'overview' | 'receipts' | 'gifts' | 'guests' | 'messages' | 'settings';
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
   const {
@@ -40,6 +42,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
     upsertGift,
     deleteGift,
     resetPixToOfficialInter,
+    syncFamilyListToCloud,
+    syncGiftListToCloud,
   } = useWedding();
 
   const [pinInput, setPinInput] = useState('');
@@ -57,17 +61,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
   const [giftPaymentLink, setGiftPaymentLink] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
 
-  // Guest form state
+  // Guest form & filter state
   const [guestName, setGuestName] = useState('');
   const [guestCode, setGuestCode] = useState('');
   const [guestMembersRaw, setGuestMembersRaw] = useState('');
   const [guestMax, setGuestMax] = useState(2);
+  const [guestSearch, setGuestSearch] = useState('');
+  const [guestFilter, setGuestFilter] = useState<'all' | 'pending' | 'confirmed' | 'declined'>('all');
+  const [syncingGuests, setSyncingGuests] = useState(false);
+  const [syncingGifts, setSyncingGifts] = useState(false);
 
   // Profile draft state
   const [draftProfile, setDraftProfile] = useState(profile);
 
   // Message reply state
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+
+  // Selected receipt modal state
+  const [selectedReceipt, setSelectedReceipt] = useState<GiftTransaction | null>(null);
 
   const showToast = (msg: string) => {
     setSaveFeedback(msg);
@@ -169,7 +180,40 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
     .filter((g) => g.status === 'confirmed')
     .reduce((acc, g) => acc + (g.adultsCount || 0) + (g.childrenCount || 0), 0);
 
+  const totalListedGuests = guests.reduce((acc, g) => acc + (g.maxGuests || 1), 0);
+
+  const filteredAdminGuests = guests.filter((g) => {
+    if (guestFilter !== 'all' && g.status !== guestFilter) return false;
+    const q = guestSearch
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    if (!q) return true;
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    return (
+      norm(g.name).includes(q) ||
+      norm(g.invitationCode || '').includes(q) ||
+      (g.allowedMembers || []).some((m) => norm(m).includes(q))
+    );
+  });
+
   const totalGiftValue = transactions.reduce((acc, t) => acc + (t.amount || 0), 0);
+  const totalPixValue = transactions
+    .filter((t) => t.paymentMethod === 'PIX')
+    .reduce((acc, t) => acc + (t.amount || 0), 0);
+  const totalCardValue = transactions
+    .filter((t) => t.paymentMethod === 'CREDIT_CARD')
+    .reduce((acc, t) => acc + (t.amount || 0), 0);
+
+  const getRealGiftReceived = (giftId: string) =>
+    transactions
+      .filter((t) => t.giftId === giftId)
+      .reduce((acc, t) => acc + (t.amount || 0), 0);
 
   return (
     <div
@@ -241,6 +285,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
             <div className="px-6 py-2.5 bg-white border-b border-[#E6DFD3] flex flex-wrap gap-2 shrink-0">
               {[
                 { id: 'overview', label: 'Resumo', icon: Heart },
+                { id: 'receipts', label: 'Central de Recebimentos', icon: Receipt },
                 { id: 'gifts', label: 'Presentes & PIX', icon: Gift },
                 { id: 'guests', label: 'Convidados', icon: Users },
                 { id: 'messages', label: 'Recados', icon: MessageSquare },
@@ -318,16 +363,160 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                     </div>
                     <button
                       type="button"
-                      onClick={async () => {
-                        await resetPixToOfficialInter();
-                        setDraftProfile((prev) => ({ ...prev, ...AUTHORITATIVE_PIX_CONFIG }));
-                        showToast('PIX sincronizado com Banco Inter oficial!');
-                      }}
+                      onClick={() => setActiveTab('receipts')}
                       className="inline-flex items-center gap-2 rounded-full border border-[#D8CFC0] px-4 py-2 text-xs font-medium text-[#2E1E16] hover:bg-[#FAF7F2] cursor-pointer whitespace-nowrap"
                     >
-                      <QrCode className="w-4 h-4 text-[#8B6E4E]" />
-                      <span>Restaurar QR Code Banco Inter</span>
+                      <Receipt className="w-4 h-4 text-[#8B6E4E]" />
+                      <span>Abrir Central de Recebimentos</span>
                     </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'receipts' && (
+                <div className="space-y-6">
+                  {/* Resumo Real de Recebimentos */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="bg-white border border-[#E6DFD3] rounded-2xl p-5">
+                      <p className="text-xs uppercase tracking-[0.14em] text-[#8B6E4E]">
+                        Total Recebido
+                      </p>
+                      <p className="font-serif text-3xl font-semibold text-[#2E1E16] mt-2 tabular-nums">
+                        {totalGiftValue.toLocaleString('pt-BR', {
+                          style: 'currency',
+                          currency: 'BRL',
+                        })}
+                      </p>
+                      <p className="text-xs text-[#7B6958] mt-1 tabular-nums">
+                        {transactions.length} pagamento(s) registrado(s)
+                      </p>
+                    </div>
+
+                    <div className="bg-white border border-[#E6DFD3] rounded-2xl p-5">
+                      <p className="text-xs uppercase tracking-[0.14em] text-[#8B6E4E]">
+                        Recebido via PIX
+                      </p>
+                      <p className="font-serif text-3xl font-semibold text-[#2E1E16] mt-2 tabular-nums">
+                        {totalPixValue.toLocaleString('pt-BR', {
+                          style: 'currency',
+                          currency: 'BRL',
+                        })}
+                      </p>
+                    </div>
+
+                    <div className="bg-white border border-[#E6DFD3] rounded-2xl p-5">
+                      <p className="text-xs uppercase tracking-[0.14em] text-[#8B6E4E]">
+                        Recebido via Cartão
+                      </p>
+                      <p className="font-serif text-3xl font-semibold text-[#2E1E16] mt-2 tabular-nums">
+                        {totalCardValue.toLocaleString('pt-BR', {
+                          style: 'currency',
+                          currency: 'BRL',
+                        })}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Lista de Recebimentos e Comprovantes Gerados pelo Sistema */}
+                  <div className="bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F2ECE1]">
+                      <div>
+                        <h3 className="font-serif text-xl font-semibold text-[#2E1E16]">
+                          Recebimentos &amp; Comprovantes do Sistema
+                        </h3>
+                        <p className="text-xs text-[#5B4636] mt-0.5">
+                          Cada presente confirmado pelos convidados gera automaticamente um comprovante oficial aqui.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await resetPixToOfficialInter();
+                          setDraftProfile((prev) => ({ ...prev, ...AUTHORITATIVE_PIX_CONFIG }));
+                          showToast('Dados PIX sincronizados!');
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CFC0] px-3.5 py-1.5 text-xs text-[#5B4636] hover:bg-[#FAF7F2] cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                      >
+                        <QrCode className="w-3.5 h-3.5 text-[#8B6E4E]" />
+                        <span>Sincronizar PIX Padrão</span>
+                      </button>
+                    </div>
+
+                    {transactions.length === 0 ? (
+                      <div className="py-12 px-4 text-center space-y-3 bg-[#FAF7F2] border border-dashed border-[#DFD4C2] rounded-2xl">
+                        <div className="w-12 h-12 rounded-full bg-white border border-[#E6DFD3] flex items-center justify-center mx-auto text-[#8B6E4E]">
+                          <Receipt className="w-5 h-5" />
+                        </div>
+                        <h4 className="font-serif text-xl font-semibold text-[#2E1E16]">
+                          Nenhum presente recebido ainda
+                        </h4>
+                        <p className="text-xs sm:text-sm text-[#5B4636] max-w-md mx-auto leading-relaxed">
+                          Quando um convidado realizar um presente via PIX ou Cartão na Lista de Presentes, o valor recebido e o comprovante gerado pelo sistema aparecerão automaticamente aqui.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-[#F2ECE1]">
+                        {transactions.map((tx) => (
+                          <div
+                            key={tx.id}
+                            className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                          >
+                            <div className="space-y-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2 text-xs text-[#8B6E4E]">
+                                <span className="font-mono">{tx.authCode || tx.id}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  {new Date(tx.createdAt).toLocaleString('pt-BR', {
+                                    day: '2-digit',
+                                    month: '2-digit',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  {tx.paymentMethod === 'PIX'
+                                    ? 'PIX'
+                                    : `Cartão (${tx.installments || 1}x)`}
+                                </span>
+                              </div>
+                              <p className="font-medium text-base text-[#2E1E16]">
+                                {tx.donorName}{' '}
+                                <span className="font-normal text-[#5B4636]">presenteou</span>{' '}
+                                <span className="text-[#8B6E4E]">{tx.giftTitle}</span>
+                              </p>
+                              {tx.donorMessage && (
+                                <p className="text-xs text-[#5B4636] italic">
+                                  &ldquo;{tx.donorMessage}&rdquo;
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                              <div className="text-left sm:text-right tabular-nums">
+                                <p className="text-base font-semibold text-[#2E1E16]">
+                                  {tx.amount.toLocaleString('pt-BR', {
+                                    style: 'currency',
+                                    currency: 'BRL',
+                                  })}
+                                </p>
+                                <p className="text-xs text-[#2F5233]">Confirmado</p>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => setSelectedReceipt(tx)}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#2E1E16] text-white px-4 py-2 text-xs font-medium hover:bg-[#463126] transition-colors cursor-pointer whitespace-nowrap"
+                              >
+                                <Receipt className="w-3.5 h-3.5" />
+                                <span>Ver Comprovante</span>
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -624,6 +813,31 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                   </form>
 
                   {/* Lista atual de presentes */}
+                  <div className="bg-white border border-[#E6DFD3] rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p className="text-sm text-[#2E1E16]">
+                      <strong>{giftItems.length}</strong> presente(s) na lista atual
+                    </p>
+                    <button
+                      type="button"
+                      disabled={syncingGifts}
+                      onClick={async () => {
+                        setSyncingGifts(true);
+                        try {
+                          const count = await syncGiftListToCloud();
+                          showToast(`${count} presentes sincronizados na nuvem!`);
+                        } finally {
+                          setSyncingGifts(false);
+                        }
+                      }}
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#C5A059] bg-[#FAF7F2] px-4 py-2 text-xs font-medium text-[#2E1E16] hover:bg-[#F3ECE0] transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                    >
+                      <Gift className="w-3.5 h-3.5 text-[#8B6E4E]" />
+                      <span>
+                        {syncingGifts ? 'Sincronizando...' : 'Sincronizar Presentes na Nuvem'}
+                      </span>
+                    </button>
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {giftItems.map((gift) => (
                       <div
@@ -638,7 +852,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                               currency: 'BRL',
                             })}{' '}
                             · Recebido:{' '}
-                            {(gift.totalReceived || 0).toLocaleString('pt-BR', {
+                            {getRealGiftReceived(gift.id).toLocaleString('pt-BR', {
                               style: 'currency',
                               currency: 'BRL',
                             })}
@@ -655,48 +869,44 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                       </div>
                     ))}
                   </div>
-
-                  {/* Transações */}
-                  <div className="bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-3">
-                    <h3 className="font-serif text-xl font-semibold text-[#2E1E16]">
-                      Comprovantes &amp; Contribuições ({transactions.length})
-                    </h3>
-                    <div className="space-y-2">
-                      {transactions.map((tx) => (
-                        <div
-                          key={tx.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2.5 border-b border-[#F2ECE1] last:border-0 text-sm"
-                        >
-                          <div>
-                            <p className="font-medium text-[#2E1E16]">
-                              {tx.donorName} · <span className="text-[#8B6E4E]">{tx.giftTitle}</span>
-                            </p>
-                            {tx.donorMessage && (
-                              <p className="text-xs text-[#5B4636]">"{tx.donorMessage}"</p>
-                            )}
-                          </div>
-                          <div className="text-right tabular-nums">
-                            <p className="font-semibold text-[#2E1E16]">
-                              {tx.amount.toLocaleString('pt-BR', {
-                                style: 'currency',
-                                currency: 'BRL',
-                              })}
-                            </p>
-                            <p className="text-xs text-[#7B6958]">
-                              {tx.paymentMethod === 'PIX'
-                                ? 'PIX'
-                                : `Cartão (${tx.installments || 1}x)`}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
                 </div>
               )}
 
               {activeTab === 'guests' && (
                 <div className="space-y-6">
+                  {/* Resumo e Sincronização da Planilha */}
+                  <div className="bg-white border border-[#E6DFD3] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <p className="text-xs uppercase tracking-[0.16em] text-[#8B6E4E]">
+                        Lista Oficial por Família (Representante R)
+                      </p>
+                      <p className="text-sm text-[#2E1E16]">
+                        <strong>{guests.length}</strong> família(s) ·{' '}
+                        <strong>{totalListedGuests}</strong> convidado(s) no total ·{' '}
+                        <strong>{confirmedAdults}</strong> confirmado(s)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={syncingGuests}
+                      onClick={async () => {
+                        setSyncingGuests(true);
+                        try {
+                          const count = await syncFamilyListToCloud();
+                          showToast(`${count} famílias sincronizadas na nuvem!`);
+                        } finally {
+                          setSyncingGuests(false);
+                        }
+                      }}
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#C5A059] bg-[#FAF7F2] px-4 py-2 text-xs font-medium text-[#2E1E16] hover:bg-[#F3ECE0] transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                    >
+                      <Users className="w-3.5 h-3.5 text-[#8B6E4E]" />
+                      <span>
+                        {syncingGuests ? 'Sincronizando...' : 'Sincronizar Planilha na Nuvem'}
+                      </span>
+                    </button>
+                  </div>
+
                   <form
                     onSubmit={handleCreateGuest}
                     className="bg-white border border-[#E6DFD3] rounded-2xl p-6 space-y-4"
@@ -710,14 +920,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                         required
                         value={guestName}
                         onChange={(e) => setGuestName(e.target.value)}
-                        placeholder="Nome do convite (ex: João & Maria)"
+                        placeholder="Representante da família (R)"
                         className="rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-3.5 py-2 text-sm"
                       />
                       <input
                         type="text"
                         value={guestCode}
                         onChange={(e) => setGuestCode(e.target.value)}
-                        placeholder="Código (ex: JOAO-MARIA)"
+                        placeholder="Código (ex: FAM-99)"
                         className="rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-3.5 py-2 text-sm uppercase"
                       />
                       <input
@@ -735,7 +945,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                         type="text"
                         value={guestMembersRaw}
                         onChange={(e) => setGuestMembersRaw(e.target.value)}
-                        placeholder="Nomes nominais separados por vírgula (ex: João Silva, Maria Souza)"
+                        placeholder="Integrantes separados por vírgula (ex: João Silva, Maria Souza)"
                         className="flex-1 min-w-[240px] rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-3.5 py-2 text-sm"
                       />
                       <button
@@ -748,14 +958,63 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                     </div>
                   </form>
 
+                  {/* Filtros da lista */}
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      type="text"
+                      value={guestSearch}
+                      onChange={(e) => setGuestSearch(e.target.value)}
+                      placeholder="Buscar por representante (R), integrante ou FAM-01..."
+                      className="flex-1 rounded-xl border border-[#D8CFC0] bg-white px-4 py-2 text-sm"
+                    />
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { id: 'all', label: 'Todos' },
+                          { id: 'pending', label: 'Pendentes' },
+                          { id: 'confirmed', label: 'Confirmados' },
+                          { id: 'declined', label: 'Recusados' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setGuestFilter(opt.id)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer ${
+                            guestFilter === opt.id
+                              ? 'bg-[#2E1E16] text-white'
+                              : 'bg-white border border-[#E6DFD3] text-[#5B4636]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <div className="space-y-3">
-                    {guests.map((g) => (
+                    {filteredAdminGuests.map((g) => (
                       <div
                         key={g.id}
                         className="bg-white border border-[#E6DFD3] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
-                        <div>
-                          <p className="font-medium text-sm text-[#2E1E16]">{g.name}</p>
+                        <div className="space-y-1">
+                          <p className="font-medium text-sm text-[#2E1E16]">
+                            {g.invitationCode ? (
+                              <span className="font-mono text-xs text-[#8B6E4E] mr-2">
+                                {g.invitationCode}
+                              </span>
+                            ) : null}
+                            {g.name}{' '}
+                            <span className="text-xs font-normal text-[#8B6E4E]">
+                              (Representante)
+                            </span>
+                          </p>
+                          {g.allowedMembers && g.allowedMembers.length > 0 && (
+                            <p className="text-xs text-[#5B4636]">
+                              Integrantes: {g.allowedMembers.join(', ')}
+                            </p>
+                          )}
                           <p className="text-xs text-[#7B6958]">
                             Status:{' '}
                             <strong>
@@ -765,8 +1024,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                                 ? 'Recusado'
                                 : 'Pendente'}
                             </strong>{' '}
-                            · Código: {g.invitationCode || 'Livre'} · Pessoas:{' '}
-                            {g.adultsCount + (g.childrenCount || 0)}
+                            · Limite: {g.maxGuests} pessoa(s)
+                            {g.status === 'confirmed'
+                              ? ` · Confirmados: ${g.adultsCount + (g.childrenCount || 0)}`
+                              : ''}
                           </p>
                           {g.dietaryRestrictions && (
                             <p className="text-xs text-[#8B6E4E]">
@@ -969,6 +1230,112 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
           </>
         )}
       </div>
+
+      {/* Modal de Comprovante Gerado pelo Sistema */}
+      {selectedReceipt && (
+        <div
+          className="fixed inset-0 z-[60] bg-[#2E1E16]/70 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-white border border-[#DFD4C2] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 relative">
+            <button
+              type="button"
+              onClick={() => setSelectedReceipt(null)}
+              aria-label="Fechar comprovante"
+              className="absolute right-4 top-4 w-8 h-8 rounded-full border border-[#E6DFD3] text-[#5B4636] hover:text-[#2E1E16] flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="text-center border-b border-[#EFE8DC] pb-4">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#8B6E4E]">
+                Comprovante de Presente · {profile.partner1} &amp; {profile.partner2}
+              </p>
+              <h3 className="font-serif text-2xl font-semibold text-[#2E1E16] mt-1">
+                Recibo Oficial do Sistema
+              </h3>
+              <p className="font-mono text-xs text-[#5B4636] mt-1">
+                {selectedReceipt.authCode || selectedReceipt.id}
+              </p>
+            </div>
+
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between gap-4">
+                <span className="text-[#7B6958]">Status</span>
+                <span className="font-medium text-[#2F5233]">Confirmado</span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-[#7B6958]">Data e Hora</span>
+                <span className="text-[#2E1E16] tabular-nums">
+                  {new Date(selectedReceipt.createdAt).toLocaleString('pt-BR')}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-[#7B6958]">Convidado</span>
+                <span className="font-medium text-[#2E1E16] text-right">
+                  {selectedReceipt.donorName}
+                </span>
+              </div>
+              {selectedReceipt.donorEmail && (
+                <div className="flex justify-between gap-4">
+                  <span className="text-[#7B6958]">E-mail</span>
+                  <span className="text-[#2E1E16] text-right">{selectedReceipt.donorEmail}</span>
+                </div>
+              )}
+              <div className="flex justify-between gap-4">
+                <span className="text-[#7B6958]">Presente</span>
+                <span className="font-medium text-[#2E1E16] text-right">
+                  {selectedReceipt.giftTitle}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-[#7B6958]">Forma de Pagamento</span>
+                <span className="text-[#2E1E16] text-right">
+                  {selectedReceipt.paymentMethod === 'PIX'
+                    ? `PIX (${profile.pixBankName})`
+                    : `${selectedReceipt.cardBrand || 'Cartão'} (${
+                        selectedReceipt.installments || 1
+                      }x)`}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4 pt-3 border-t border-[#EFE8DC]">
+                <span className="font-medium text-[#2E1E16]">Valor Total</span>
+                <span className="font-serif text-xl font-semibold text-[#2E1E16] tabular-nums">
+                  {selectedReceipt.amount.toLocaleString('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL',
+                  })}
+                </span>
+              </div>
+              {selectedReceipt.donorMessage && (
+                <div className="bg-[#FAF7F2] border border-[#E6DFD3] rounded-xl p-3 text-xs text-[#5B4636]">
+                  <p className="uppercase tracking-[0.12em] text-[#8B6E4E] mb-1">Mensagem</p>
+                  <p>{selectedReceipt.donorMessage}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-[#D8CFC0] py-2.5 text-xs font-medium text-[#2E1E16] hover:bg-[#FAF7F2] cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Imprimir / PDF</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedReceipt(null)}
+                className="flex-1 rounded-full bg-[#2E1E16] text-white py-2.5 text-xs font-medium cursor-pointer"
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

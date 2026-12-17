@@ -10,17 +10,17 @@
     "storyImage": "",
     "venueImage": "",
     "monogram": "G & A",
-    "rsvpDeadline": "2027-04-01",
+    "rsvpDeadline": "2027-04-05",
     "ceremonyTime": "16:30",
-    "ceremonyVenue": "A Fazendinha",
-    "ceremonyAddress": "Josafá Abreu, 169 - São João 1",
-    "ceremonyMapUrl": "https://maps.google.com/?q=Josafa+abreu+169+Sao+Joao+1",
+    "ceremonyVenue": "Espaço A Fazendinha",
+    "ceremonyAddress": "Josafá Abreu 169, São João 1, Prudente de Morais - MG",
+    "ceremonyMapUrl": "https://maps.google.com/?q=Josafa+Abreu+169,+Prudente+de+Morais+-+MG",
     "receptionTime": "18:00",
-    "receptionVenue": "A Fazendinha",
+    "receptionVenue": "Espaço A Fazendinha",
     "receptionAddress": "Mesmo local da cerimônia",
-    "receptionMapUrl": "https://maps.google.com/?q=Josafa+abreu+169+Sao+Joao+1",
-    "dressCode": "Passeio Completo / Social Elegante",
-    "dressCodeDescription": "Sugerimos tons suaves e tecidos fluidos. Mulheres: vestidos longos ou midi elegantes. Homens: terno completo ou blazer com camisa social.",
+    "receptionMapUrl": "https://maps.google.com/?q=Josafa+Abreu+169,+Prudente+de+Morais+-+MG",
+    "dressCode": "Traje Esporte Fino",
+    "dressCodeDescription": "Queremos ver todo mundo confortável e lindo! Sintam-se livres para escolher o modelo que preferirem, pedimos apenas que evitem usar as cores: BRANCO, AMARELO, NUDE E AZUL.",
     "dressCodePalette": [
       "#8B6E4E",
       "#C5A059",
@@ -35,17 +35,22 @@
         "name": "Branco"
       },
       {
-        "reason": "Reservado ao Altar",
-        "color": "#F1F797",
+        "reason": "Evitar no evento",
+        "color": "#ECE39F",
         "name": "Amarelo"
       },
       {
-        "reason": "Exclusivo da Noiva",
-        "color": "#F0E7C7",
-        "name": "Champanhe / Bege / Nude"
+        "reason": "Evitar no evento",
+        "color": "#B59B82",
+        "name": "Nude"
+      },
+      {
+        "reason": "Reservado ao cortejo",
+        "color": "#4B6F93",
+        "name": "Azul"
       }
     ],
-    "dressCodeForbiddenNotes": "Com todo o nosso carinho, pedimos a gentileza de reservar os tons de branco, amarelo e champanhe exclusivamente para a noiva e para as mulheres que estarão ao lado dela no altar.",
+    "dressCodeForbiddenNotes": "Sintam-se livres para escolher o modelo que preferirem, pedimos apenas que evitem usar as cores branco, amarelo, nude e azul.",
     "pixKeyType": "cpf",
     "pixKey": "138.271.636-25",
     "pixAccountName": "PEDRO ANTONIO MATEUS IGNACIO ROSA",
@@ -168,7 +173,7 @@
       "price": 350,
       "imageUrl": "svg:honeymoon",
       "isPopular": true,
-      "totalReceived": 350
+      "totalReceived": 0
     },
     {
       "id": "gift2",
@@ -178,7 +183,7 @@
       "price": 280,
       "imageUrl": "svg:dinner",
       "isPopular": true,
-      "totalReceived": 280
+      "totalReceived": 0
     },
     {
       "id": "gift3",
@@ -188,7 +193,7 @@
       "price": 650,
       "imageUrl": "svg:suite",
       "isPopular": true,
-      "totalReceived": 650
+      "totalReceived": 0
     },
     {
       "id": "gift4",
@@ -197,7 +202,7 @@
       "category": "experiences",
       "price": 120,
       "imageUrl": "svg:coffee",
-      "totalReceived": 120
+      "totalReceived": 0
     },
     {
       "id": "gift5",
@@ -206,7 +211,7 @@
       "category": "home",
       "price": 480,
       "imageUrl": "svg:home",
-      "totalReceived": 480
+      "totalReceived": 0
     },
     {
       "id": "gift6",
@@ -215,23 +220,10 @@
       "category": "fun",
       "price": 100,
       "imageUrl": "svg:toast",
-      "totalReceived": 100
+      "totalReceived": 0
     }
   ],
-  "transactions": [
-    {
-      "id": "tx1",
-      "giftId": "gift1",
-      "giftTitle": "Passeio Romântico na Lua de Mel",
-      "donorName": "Carolina Mendes",
-      "donorEmail": "carol.mendes@email.com",
-      "donorMessage": "Aproveitem cada segundo, meus amores!",
-      "amount": 350,
-      "createdAt": "2026-09-15T15:00:00Z",
-      "status": "confirmed",
-      "paymentMethod": "PIX"
-    }
-  ],
+  "transactions": [],
   "tasks": [],
   "timelineEvents": [],
   "tables": [],

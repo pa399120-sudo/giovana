@@ -20,6 +20,12 @@ import { useWedding } from '../context/WeddingContext';
 import { GiftCategory, GiftItem, GiftTransaction, Guest, PixKeyType } from '../types/wedding';
 import { compressImageFileToDataUrl } from '../utils/imageUpload';
 import { AUTHORITATIVE_PIX_CONFIG } from '../utils/pix';
+import {
+  applyYoutubeTrimToUrl,
+  formatSecondsToTime,
+  parseTimeToken,
+  parseYoutubeMusicUrl,
+} from '../utils/youtube';
 
 interface AdminPanelProps {
   onClose: () => void;
@@ -57,7 +63,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
   const [giftDesc, setGiftDesc] = useState('');
   const [giftPrice, setGiftPrice] = useState(200);
   const [giftCategory, setGiftCategory] = useState<GiftCategory>('honeymoon');
-  const [giftImageUrl, setGiftImageUrl] = useState('svg:honeymoon');
+  const [giftImageUrl, setGiftImageUrl] = useState('photo:tableware');
   const [giftPaymentLink, setGiftPaymentLink] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
 
@@ -80,6 +86,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
   // Selected receipt modal state
   const [selectedReceipt, setSelectedReceipt] = useState<GiftTransaction | null>(null);
 
+  // Music trim inputs (mm:ss) synced with draftProfile.musicUrl
+  const [musicStartInput, setMusicStartInput] = useState('');
+  const [musicEndInput, setMusicEndInput] = useState('');
+  const [previewMusicTrim, setPreviewMusicTrim] = useState(false);
+
   const showToast = (msg: string) => {
     setSaveFeedback(msg);
     setTimeout(() => setSaveFeedback(''), 3000);
@@ -90,6 +101,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
     if (pinInput.trim() === (profile.adminPin || '2026')) {
       setIsUnlocked(true);
       setDraftProfile(profile);
+      const parsedMusic = parseYoutubeMusicUrl(profile.musicUrl);
+      setMusicStartInput(formatSecondsToTime(parsedMusic.startSeconds));
+      setMusicEndInput(formatSecondsToTime(parsedMusic.endSeconds));
       setPinError('');
     } else {
       setPinError('PIN incorreto. Tente novamente.');
@@ -124,7 +138,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
       description: giftDesc.trim() || 'Presente especial escolhido com carinho.',
       price: Math.max(1, Number(giftPrice) || 100),
       category: giftCategory,
-      imageUrl: giftImageUrl.trim() || 'svg:honeymoon',
+      imageUrl: giftImageUrl.trim() || 'photo:tableware',
       paymentLink: giftPaymentLink.trim(),
       totalReceived: 0,
     };
@@ -132,7 +146,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
     setGiftTitle('');
     setGiftDesc('');
     setGiftPrice(200);
-    setGiftImageUrl('svg:honeymoon');
+    setGiftImageUrl('photo:tableware');
     setGiftPaymentLink('');
     showToast('Presente adicionado à lista!');
   };
@@ -799,7 +813,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                         type="text"
                         value={giftImageUrl.startsWith('data:') ? 'Imagem anexada com sucesso!' : giftImageUrl}
                         onChange={(e) => setGiftImageUrl(e.target.value)}
-                        placeholder="Ou cole link https:// ou deixe svg:honeymoon"
+                        placeholder="Ou cole link https:// ou deixe photo:tableware"
                         className="flex-1 min-w-[200px] rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-3.5 py-2 text-xs"
                       />
                       <button
@@ -1209,12 +1223,133 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                       <input
                         type="url"
                         value={draftProfile.musicUrl}
-                        onChange={(e) =>
-                          setDraftProfile({ ...draftProfile, musicUrl: e.target.value })
-                        }
+                        onChange={(e) => {
+                          const nextUrl = e.target.value;
+                          setDraftProfile({ ...draftProfile, musicUrl: nextUrl });
+                          const parsed = parseYoutubeMusicUrl(nextUrl);
+                          setMusicStartInput(formatSecondsToTime(parsed.startSeconds));
+                          setMusicEndInput(formatSecondsToTime(parsed.endSeconds));
+                        }}
+                        placeholder="Cole o link do YouTube ou deixe vazio para sem música"
                         className="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-sm"
                       />
                     </div>
+                  </div>
+
+                  {/* Cortar trecho ou desativar música */}
+                  <div className="rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-semibold text-[#2E1E16]">
+                          Cortar Trecho da Música
+                        </p>
+                        <p className="text-[11px] text-[#7B6958]">
+                          Defina o segundo ou minuto em que a música começa e onde deseja cortar (ex: 00:45 até 02:15).
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cleaned = applyYoutubeTrimToUrl(draftProfile.musicUrl);
+                            setDraftProfile({ ...draftProfile, musicUrl: cleaned });
+                            setMusicStartInput('');
+                            setMusicEndInput('');
+                            setPreviewMusicTrim(false);
+                          }}
+                          className="rounded-full border border-[#D8CFC0] bg-white px-3 py-1 text-[11px] font-medium text-[#5B4636] hover:bg-[#F5EFE6] cursor-pointer"
+                        >
+                          Limpar corte
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDraftProfile({ ...draftProfile, musicUrl: '' });
+                            setMusicStartInput('');
+                            setMusicEndInput('');
+                            setPreviewMusicTrim(false);
+                          }}
+                          className="rounded-full border border-[#E6CFCB] bg-white px-3 py-1 text-[11px] font-medium text-[#8B3A3A] hover:bg-[#FAF0EE] cursor-pointer"
+                        >
+                          Sem música no convite
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                      <div>
+                        <label className="block text-[11px] text-[#5B4636] mb-1">
+                          Começar em (mm:ss ou seg)
+                        </label>
+                        <input
+                          type="text"
+                          value={musicStartInput}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setMusicStartInput(val);
+                            const startSec = parseTimeToken(val);
+                            const endSec = parseTimeToken(musicEndInput);
+                            setDraftProfile({
+                              ...draftProfile,
+                              musicUrl: applyYoutubeTrimToUrl(
+                                draftProfile.musicUrl,
+                                startSec,
+                                endSec
+                              ),
+                            });
+                          }}
+                          placeholder="Ex: 00:45 ou 45"
+                          className="w-full rounded-xl border border-[#D8CFC0] bg-white px-3 py-2 text-sm tabular-nums"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-[#5B4636] mb-1">
+                          Parar / Cortar em (mm:ss ou seg)
+                        </label>
+                        <input
+                          type="text"
+                          value={musicEndInput}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setMusicEndInput(val);
+                            const startSec = parseTimeToken(musicStartInput);
+                            const endSec = parseTimeToken(val);
+                            setDraftProfile({
+                              ...draftProfile,
+                              musicUrl: applyYoutubeTrimToUrl(
+                                draftProfile.musicUrl,
+                                startSec,
+                                endSec
+                              ),
+                            });
+                          }}
+                          placeholder="Ex: 02:15 (opcional)"
+                          className="w-full rounded-xl border border-[#D8CFC0] bg-white px-3 py-2 text-sm tabular-nums"
+                        />
+                      </div>
+                      <div>
+                        <button
+                          type="button"
+                          disabled={!parseYoutubeMusicUrl(draftProfile.musicUrl).embedUrl}
+                          onClick={() => setPreviewMusicTrim((prev) => !prev)}
+                          className="w-full rounded-xl border border-[#8B6E4E] bg-white px-3 py-2 text-xs font-medium text-[#2E1E16] hover:bg-[#F5EFE6] disabled:opacity-45 cursor-pointer"
+                        >
+                          {previewMusicTrim ? 'Parar prévia do corte' : 'Ouvir prévia do corte'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {previewMusicTrim && parseYoutubeMusicUrl(draftProfile.musicUrl).embedUrl && (
+                      <div className="pt-2">
+                        <iframe
+                          key={parseYoutubeMusicUrl(draftProfile.musicUrl).embedUrl || 'preview'}
+                          className="w-full h-44 rounded-xl border border-[#D8CFC0]"
+                          src={parseYoutubeMusicUrl(draftProfile.musicUrl).embedUrl || ''}
+                          title="Prévia do corte da música"
+                          allow="autoplay; encrypted-media"
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <button

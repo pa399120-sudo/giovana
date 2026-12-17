@@ -7,7 +7,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Para brindar os momentos do dia a dia e receber amigos em casa.',
     price: 80,
     category: 'home',
-    imageUrl: 'svg:toast',
+    imageUrl: 'photo:gift_01',
     totalReceived: 0,
   },
   {
@@ -16,7 +16,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Peças práticas e duráveis para preparar nossas receitas favoritas.',
     price: 99.9,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_02',
     totalReceived: 0,
   },
   {
@@ -25,7 +25,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Organização e praticidade para conservar alimentos com cuidado.',
     price: 125,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_03',
     totalReceived: 0,
   },
   {
@@ -34,7 +34,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Elegância especial para comemorar datas marcantes a dois.',
     price: 149.9,
     category: 'home',
-    imageUrl: 'svg:toast',
+    imageUrl: 'photo:gift_04',
     isPopular: true,
     totalReceived: 0,
   },
@@ -44,7 +44,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Conforto e maciez para deixar o nosso enxoval completo.',
     price: 175,
     category: 'home',
-    imageUrl: 'svg:suite',
+    imageUrl: 'photo:gift_05',
     totalReceived: 0,
   },
   {
@@ -53,7 +53,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Talheres completos para jantares especiais em nossa nova casa.',
     price: 199.9,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_06',
     totalReceived: 0,
   },
   {
@@ -62,7 +62,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Para lanches rápidos e cafés da tarde cheios de carinho.',
     price: 225,
     category: 'home',
-    imageUrl: 'svg:coffee',
+    imageUrl: 'photo:gift_07',
     totalReceived: 0,
   },
   {
@@ -71,7 +71,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Tecido leve e aconchegante para noites tranquilas de descanso.',
     price: 249.9,
     category: 'home',
-    imageUrl: 'svg:suite',
+    imageUrl: 'photo:gift_08',
     totalReceived: 0,
   },
   {
@@ -80,7 +80,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Aliado indispensável para a rotina da nossa casa nova.',
     price: 265,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_09',
     totalReceived: 0,
   },
   {
@@ -89,7 +89,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Para começar todas as manhãs com o aroma de café fresco.',
     price: 279.9,
     category: 'home',
-    imageUrl: 'svg:coffee',
+    imageUrl: 'photo:gift_10',
     isPopular: true,
     totalReceived: 0,
   },
@@ -99,7 +99,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Sucos, vitaminas e receitas deliciosas com muito mais agilidade.',
     price: 295,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_11',
     totalReceived: 0,
   },
   {
@@ -108,7 +108,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Para preparar bolos e sobremesas nos fins de semana em família.',
     price: 315,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_12',
     totalReceived: 0,
   },
   {
@@ -117,7 +117,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Ideal para servir almoços de domingo com toda a família.',
     price: 329.9,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_13',
     totalReceived: 0,
   },
   {
@@ -126,7 +126,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Para assados saborosos e momentos especiais ao redor da mesa.',
     price: 345,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_14',
     totalReceived: 0,
   },
   {
@@ -135,7 +135,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Frescor e bem-estar garantidos nos dias mais quentes.',
     price: 359.9,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_15',
     totalReceived: 0,
   },
   {
@@ -144,7 +144,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Conjunto delicado para receber quem amamos com capricho.',
     price: 375,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_16',
     totalReceived: 0,
   },
   {
@@ -153,7 +153,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Pratos completos para inaugurar nossa mesa de casa nova.',
     price: 390,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_17',
     isPopular: true,
     totalReceived: 0,
   },
@@ -163,7 +163,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Toque de aconchego e cuidado para cada cantinho do nosso lar.',
     price: 410,
     category: 'home',
-    imageUrl: 'svg:suite',
+    imageUrl: 'photo:gift_18',
     totalReceived: 0,
   },
   {
@@ -172,7 +172,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Praticidade no preparo das refeições do nosso dia a dia.',
     price: 425,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_19',
     totalReceived: 0,
   },
   {
@@ -181,7 +181,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Para manter nossa casa sempre limpa, leve e organizada.',
     price: 449.9,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_20',
     totalReceived: 0,
   },
   {
@@ -190,7 +190,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Aconchego extra para nossas noites de descanso.',
     price: 465,
     category: 'home',
-    imageUrl: 'svg:suite',
+    imageUrl: 'photo:gift_21',
     totalReceived: 0,
   },
   {
@@ -199,7 +199,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Segurança e praticidade para receitas rápidas e saborosas.',
     price: 485,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_22',
     totalReceived: 0,
   },
   {
@@ -208,7 +208,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Para celebrar bons momentos com amigos e família em casa.',
     price: 510,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_23',
     totalReceived: 0,
   },
   {
@@ -217,7 +217,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Refeições práticas, crocantes e leves todos os dias.',
     price: 535,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_24',
     isPopular: true,
     totalReceived: 0,
   },
@@ -227,7 +227,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Acabamento acolhedor e elegante para a nossa sala de estar.',
     price: 560,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_25',
     totalReceived: 0,
   },
   {
@@ -236,7 +236,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Água pura e gelada a qualquer hora do dia para o novo lar.',
     price: 585,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_26',
     totalReceived: 0,
   },
   {
@@ -245,7 +245,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Para assar pães, bolos e pratos especiais com precisão.',
     price: 615,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_27',
     totalReceived: 0,
   },
   {
@@ -254,7 +254,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Design moderno e funcionalidade para o coração da nossa cozinha.',
     price: 640,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_28',
     totalReceived: 0,
   },
   {
@@ -263,7 +263,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Durabilidade e brilho para acompanhar nossa história na cozinha.',
     price: 675,
     category: 'home',
-    imageUrl: 'svg:dinner',
+    imageUrl: 'photo:gift_29',
     totalReceived: 0,
   },
   {
@@ -272,7 +272,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Agilidade essencial para a rotina de casa nova.',
     price: 710,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_30',
     totalReceived: 0,
   },
   {
@@ -281,7 +281,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Tecnologia prática para ajudar a cuidar do nosso lar.',
     price: 759.9,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_31',
     isPopular: true,
     totalReceived: 0,
   },
@@ -291,7 +291,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Para compor nossa sala com charme, ordem e aconchego.',
     price: 850,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_32',
     totalReceived: 0,
   },
   {
@@ -300,7 +300,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Um dos itens principais para preparar nossas refeições juntos.',
     price: 990,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_33',
     totalReceived: 0,
   },
   {
@@ -309,7 +309,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Espaço e organização completos para todos os utensílios.',
     price: 1150,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_34',
     totalReceived: 0,
   },
   {
@@ -318,7 +318,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Para sessões de cinema e descanso em casa depois do trabalho.',
     price: 1290,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_35',
     totalReceived: 0,
   },
   {
@@ -327,7 +327,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Onde iremos reunir família e amigos para muitas celebrações.',
     price: 1490,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_36',
     totalReceived: 0,
   },
   {
@@ -336,7 +336,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'O cantinho mais confortável da sala para nossa nova vida a dois.',
     price: 1690,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_37',
     totalReceived: 0,
   },
   {
@@ -345,7 +345,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Praticidade essencial para o cuidado diário da nossa casa.',
     price: 1890,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_38',
     totalReceived: 0,
   },
   {
@@ -354,7 +354,7 @@ export const WEDDING_GIFTS_LIST: GiftItem[] = [
     description: 'Um grande sonho da nossa cozinha completa para começar essa nova fase.',
     price: 2000,
     category: 'home',
-    imageUrl: 'svg:home',
+    imageUrl: 'photo:gift_39',
     isPopular: true,
     totalReceived: 0,
   },

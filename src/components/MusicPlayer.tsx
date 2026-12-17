@@ -1,76 +1,83 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, Music2, Pause, Play, Volume2 } from 'lucide-react';
+import { ExternalLink, Music2, Volume2, VolumeX } from 'lucide-react';
 import { useWedding } from '../context/WeddingContext';
-
-function extractYoutubeId(url: string): string | null {
-  if (!url) return null;
-  const regExp = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/;
-  const match = url.match(regExp);
-  return match ? match[1] : null;
-}
+import { formatSecondsToTime, parseYoutubeMusicUrl } from '../utils/youtube';
 
 export const MusicPlayer: React.FC = () => {
   const { profile } = useWedding();
   const [isPlaying, setIsPlaying] = useState(false);
 
-  const videoId = useMemo(() => extractYoutubeId(profile.musicUrl), [profile.musicUrl]);
+  const youtubeMusic = useMemo(
+    () => parseYoutubeMusicUrl(profile.musicUrl),
+    [profile.musicUrl]
+  );
 
   if (!profile.musicTitle && !profile.musicUrl) return null;
 
   return (
-    <div className="bg-white/90 border border-[#E6DFD3] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-      <div className="flex items-center gap-4 min-w-0">
-        <div className="w-11 h-11 rounded-full bg-[#F5EFE6] border border-[#DFD4C2] flex items-center justify-center text-[#8B6E4E] shrink-0">
+    <div className="fixed bottom-5 right-5 z-40">
+      <div className="bg-[#2E1E16] text-[#FAF7F2] rounded-2xl shadow-xl border border-[#5B4636] px-4 py-3 flex items-center gap-3 max-w-xs">
+        <div className="w-10 h-10 rounded-full bg-[#8B6E4E]/30 border border-[#C5A059]/40 flex items-center justify-center shrink-0 text-[#C5A059]">
           {isPlaying ? <Volume2 className="w-5 h-5" /> : <Music2 className="w-5 h-5" />}
         </div>
-        <div className="min-w-0">
-          <p className="text-xs uppercase tracking-[0.18em] text-[#8B6E4E]">Nossa Trilha Sonora</p>
-          <p className="font-serif text-lg font-semibold text-[#2E1E16] truncate">
+
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-[#C5A059]">Trilha Sonora</p>
+          <p className="text-xs font-medium truncate">
             {profile.musicTitle || 'Nossa Música'}
             {profile.musicArtist ? ` · ${profile.musicArtist}` : ''}
           </p>
+          {(youtubeMusic.startSeconds !== undefined || youtubeMusic.endSeconds !== undefined) && (
+            <p className="text-[10px] text-[#C8BEB0] truncate">
+              Trecho: {formatSecondsToTime(youtubeMusic.startSeconds) || '00:00'}
+              {youtubeMusic.endSeconds !== undefined
+                ? ` – ${formatSecondsToTime(youtubeMusic.endSeconds)}`
+                : ''}
+            </p>
+          )}
         </div>
-      </div>
 
-      <div className="flex items-center gap-2 shrink-0">
-        {videoId && (
+        {youtubeMusic.videoId && (
           <button
             type="button"
             onClick={() => setIsPlaying((prev) => !prev)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#2E1E16] text-[#FAF7F2] px-4 py-2 text-xs font-medium hover:bg-[#463126] transition-colors cursor-pointer whitespace-nowrap"
+            aria-label={isPlaying ? 'Cortar música' : 'Tocar música'}
+            className="h-8 px-2.5 rounded-full bg-[#FAF7F2] text-[#2E1E16] flex items-center justify-center gap-1 text-[11px] font-medium hover:bg-[#EFE7D6] transition-colors cursor-pointer shrink-0"
           >
             {isPlaying ? (
               <>
-                <Pause className="w-3.5 h-3.5" />
-                Pausar música
+                <VolumeX className="w-3.5 h-3.5" />
+                <span>Cortar</span>
               </>
             ) : (
               <>
-                <Play className="w-3.5 h-3.5" />
-                Ouvir agora
+                <Volume2 className="w-3.5 h-3.5" />
+                <span>Tocar</span>
               </>
             )}
           </button>
         )}
+
         {profile.musicUrl && (
           <a
             href={profile.musicUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CFC0] px-3.5 py-2 text-xs font-medium text-[#5B4636] hover:bg-[#F5EFE6] transition-colors whitespace-nowrap"
+            aria-label="Abrir música no YouTube"
+            className="w-8 h-8 rounded-full border border-white/20 text-[#FAF7F2] flex items-center justify-center hover:bg-white/10 transition-colors shrink-0"
           >
-            <span>YouTube</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         )}
       </div>
 
-      {isPlaying && videoId && (
+      {isPlaying && youtubeMusic.embedUrl && (
         <div className="sr-only">
           <iframe
+            key={youtubeMusic.embedUrl}
             width="1"
             height="1"
-            src={`https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1`}
+            src={youtubeMusic.embedUrl}
             title={profile.musicTitle || 'Música do casamento'}
             allow="autoplay; encrypted-media"
           />

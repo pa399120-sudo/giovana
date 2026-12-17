@@ -55,11 +55,19 @@ interface WeddingContextValue {
 
 const WeddingContext = createContext<WeddingContextValue | undefined>(undefined);
 
-const LOCAL_CACHE_KEY = 'ga_wedding_cache_v6';
+const LOCAL_CACHE_KEY = 'ga_wedding_cache_v8';
 
 const LEGACY_DEMO_TX_IDS = new Set(['tx1', 'tx2', 'tx3', 'tx_1791999130303']);
 const LEGACY_DEMO_GUEST_IDS = new Set(['g_pedro_mary', 'g1', 'g2', 'g3']);
 const LEGACY_DEMO_GIFT_IDS = new Set(['gift1', 'gift2', 'gift3', 'gift4', 'gift5', 'gift6']);
+const GENERIC_PHOTO_KEYS = new Set([
+  'photo:glassware',
+  'photo:tableware',
+  'photo:appliances',
+  'photo:linens',
+  'photo:living',
+  'photo:major',
+]);
 
 function mergeGuestsWithFamilies(cloudGuests: Guest[]): Guest[] {
   const cloudMap = new Map<string, Guest>();
@@ -91,7 +99,18 @@ function mergeGiftsWithCatalog(cloudGifts: GiftItem[]): GiftItem[] {
     cloudMap.set(g.id, normalizeGift(g));
   }
 
-  const mergedCatalog = DEFAULT_GIFTS.map((item) => cloudMap.get(item.id) ?? item);
+  const mergedCatalog = DEFAULT_GIFTS.map((item) => {
+    const cloudItem = cloudMap.get(item.id);
+    if (!cloudItem) return item;
+    const shouldUpgradeImage =
+      !cloudItem.imageUrl ||
+      cloudItem.imageUrl.startsWith('svg:') ||
+      GENERIC_PHOTO_KEYS.has(cloudItem.imageUrl);
+    return {
+      ...cloudItem,
+      imageUrl: shouldUpgradeImage ? item.imageUrl : cloudItem.imageUrl,
+    };
+  });
   const defaultIds = new Set(DEFAULT_GIFTS.map((item) => item.id));
 
   for (const g of cloudMap.values()) {
@@ -170,7 +189,7 @@ function normalizeGift(item: GiftItem): GiftItem {
   const safeImageUrl =
     item.imageUrl && !item.imageUrl.startsWith('/src/assets/images/')
       ? item.imageUrl
-      : 'svg:honeymoon';
+      : 'photo:tableware';
   return {
     ...item,
     imageUrl: safeImageUrl,

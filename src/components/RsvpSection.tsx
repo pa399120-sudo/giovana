@@ -1,11 +1,24 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, CheckCircle2, Search, UserCheck, Users } from 'lucide-react';
 import { useWedding } from '../context/WeddingContext';
 import { Guest, GuestStatus } from '../types/wedding';
 import { BotanicalDivider, CallaLilyCorner } from './BotanicalOrnament';
 
-export const RsvpSection: React.FC = () => {
+interface RsvpSectionProps {
+  onCompletedRsvp?: (status: GuestStatus, guestName: string) => void;
+}
+
+export const RsvpSection: React.FC<RsvpSectionProps> = ({ onCompletedRsvp }) => {
   const { guests, profile, upsertGuest } = useWedding();
+  const redirectTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        window.clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGuest, setSelectedGuest] = useState<Guest | null>(null);
@@ -102,22 +115,33 @@ export const RsvpSection: React.FC = () => {
           type: 'success',
           text:
             status === 'confirmed'
-              ? `Presença confirmada com alegria para ${selectedGuest.name}!`
-              : `Resposta registrada. Sentiremos sua falta, ${selectedGuest.name}.`,
+              ? `Presença confirmada com alegria para ${selectedGuest.name}! Direcionando para a Lista de Presentes...`
+              : `Resposta registrada. Sentiremos sua falta, ${selectedGuest.name}. Direcionando para a Lista de Presentes...`,
         });
+
+        if (onCompletedRsvp) {
+          if (redirectTimerRef.current) window.clearTimeout(redirectTimerRef.current);
+          const guestLabel = selectedGuest.name;
+          const submittedStatus = status;
+          redirectTimerRef.current = window.setTimeout(() => {
+            onCompletedRsvp(submittedStatus, guestLabel);
+          }, 1200);
+        }
       } else if (isManualMode && manualName.trim().length >= 2) {
+        const submittedName = manualName.trim();
+        const submittedStatus = status;
         const cleanId = `guest_${Date.now()}`;
         await upsertGuest({
           id: cleanId,
-          name: manualName.trim(),
+          name: submittedName,
           email: email.trim(),
           phone: phone.trim(),
-          status,
-          adultsCount: status === 'declined' ? 0 : Math.max(1, adultsCount),
-          childrenCount: status === 'declined' ? 0 : childrenCount,
+          status: submittedStatus,
+          adultsCount: submittedStatus === 'declined' ? 0 : Math.max(1, adultsCount),
+          childrenCount: submittedStatus === 'declined' ? 0 : childrenCount,
           maxGuests: Math.max(1, adultsCount + childrenCount),
-          allowedMembers: [manualName.trim()],
-          confirmedMembers: status === 'declined' ? [] : [manualName.trim()],
+          allowedMembers: [submittedName],
+          confirmedMembers: submittedStatus === 'declined' ? [] : [submittedName],
           isStrictNominal: false,
           dietaryRestrictions: dietaryRestrictions.trim(),
           songRequest: songRequest.trim(),
@@ -126,11 +150,18 @@ export const RsvpSection: React.FC = () => {
         setFeedback({
           type: 'success',
           text:
-            status === 'confirmed'
-              ? `Presença confirmada para ${manualName.trim()}! Esperamos você.`
-              : 'Resposta registrada com carinho.',
+            submittedStatus === 'confirmed'
+              ? `Presença confirmada para ${submittedName}! Direcionando para a Lista de Presentes...`
+              : 'Resposta registrada com carinho. Direcionando para a Lista de Presentes...',
         });
         setManualName('');
+
+        if (onCompletedRsvp) {
+          if (redirectTimerRef.current) window.clearTimeout(redirectTimerRef.current);
+          redirectTimerRef.current = window.setTimeout(() => {
+            onCompletedRsvp(submittedStatus, submittedName);
+          }, 1200);
+        }
       } else {
         setFeedback({
           type: 'error',

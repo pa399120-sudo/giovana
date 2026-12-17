@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   Calendar,
   Check,
   CheckCircle2,
@@ -31,11 +32,13 @@ import { RsvpSection } from './components/RsvpSection';
 import { MuralSection } from './components/MuralSection';
 import { AdminPanel } from './components/AdminPanel';
 import { CeremonialContact } from './components/CeremonialContact';
+import { GuestStatus } from './types/wedding';
 import {
   AUTHORITATIVE_PIX_CONFIG,
   formatPixKeyForDisplay,
   normalizePixKey,
 } from './utils/pix';
+import { formatSecondsToTime, parseYoutubeMusicUrl } from './utils/youtube';
 
 function useCountdown(targetIso: string) {
   const [timeLeft, setTimeLeft] = useState({
@@ -66,13 +69,6 @@ function useCountdown(targetIso: string) {
   return timeLeft;
 }
 
-function extractYoutubeId(url: string): string | null {
-  if (!url) return null;
-  const regExp = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/;
-  const match = url.match(regExp);
-  return match ? match[1] : null;
-}
-
 const PRINTED_FORBIDDEN_COLORS = [
   { name: 'BRANCO', color: '#FFFFFF', reason: 'Reservado à noiva' },
   { name: 'AMARELO', color: '#ECE39F', reason: 'Evitar no evento' },
@@ -82,15 +78,69 @@ const PRINTED_FORBIDDEN_COLORS = [
 
 const WeddingExperience: React.FC = () => {
   const { profile } = useWedding();
+  const [activeView, setActiveView] = useState<'convite' | 'presentes'>(() =>
+    typeof window !== 'undefined' && window.location.hash === '#presentes'
+      ? 'presentes'
+      : 'convite'
+  );
+  const [rsvpRedirectBanner, setRsvpRedirectBanner] = useState<{
+    status: GuestStatus;
+    guestName: string;
+  } | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [cerimonialOpen, setCerimonialOpen] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [copiedPix, setCopiedPix] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [musicMenuOpen, setMusicMenuOpen] = useState(false);
+  const [musicDismissed, setMusicDismissed] = useState(false);
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === '#presentes') {
+        setActiveView('presentes');
+      } else {
+        setActiveView('convite');
+      }
+    };
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
+
+  const openGiftsPage = (rsvpInfo?: { status: GuestStatus; guestName: string } | null) => {
+    setRsvpRedirectBanner(rsvpInfo ?? null);
+    setActiveView('presentes');
+    if (window.location.hash !== '#presentes') {
+      window.history.pushState(null, '', '#presentes');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openInvitationSection = (sectionId?: string) => {
+    setRsvpRedirectBanner(null);
+    setActiveView('convite');
+    const targetHash = sectionId ? `#${sectionId}` : '#inicio';
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash);
+    }
+    if (sectionId) {
+      window.setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const countdown = useCountdown(profile.weddingDate || '2027-05-08T16:30');
-  const videoId = useMemo(() => extractYoutubeId(profile.musicUrl), [profile.musicUrl]);
+  const youtubeMusic = useMemo(
+    () => parseYoutubeMusicUrl(profile.musicUrl),
+    [profile.musicUrl]
+  );
+  const videoId = youtubeMusic.videoId;
 
   const dateObj = new Date(profile.weddingDate || '2027-05-08T16:30');
   const dayStr = Number.isNaN(dateObj.getTime())
@@ -144,6 +194,102 @@ const WeddingExperience: React.FC = () => {
       </div>
 
       <main className="relative z-10 flex-1">
+        {activeView === 'presentes' ? (
+          <>
+            {/* Navegação da página separada de Presentes */}
+            <nav
+              aria-label="Navegação da Lista de Presentes"
+              className="sticky top-0 z-30 border-b border-[#E8E0D2] bg-[#FAF7F2]/92 backdrop-blur-sm"
+            >
+              <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[#5B4636]">
+                <button
+                  type="button"
+                  onClick={() => openInvitationSection()}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#D8CFC0] bg-white px-4 py-1.5 text-xs sm:text-sm font-medium text-[#2E1E16] hover:bg-[#F5EFE6] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-[#8B6E4E]" />
+                  <span>Voltar ao Convite</span>
+                </button>
+
+                <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+                  <button
+                    type="button"
+                    onClick={() => openInvitationSection('cerimonia')}
+                    className="hover:text-[#2E1E16] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Cerimônia &amp; Festa
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openInvitationSection('rsvp')}
+                    className="hover:text-[#2E1E16] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Confirmar Presença
+                  </button>
+                  <span className="text-[#2E1E16] font-semibold border-b-2 border-[#8B6E4E] pb-0.5 whitespace-nowrap">
+                    Lista de Presentes PIX
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openInvitationSection('recados')}
+                    className="hover:text-[#2E1E16] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Mural de Recados
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCerimonialOpen(true)}
+                    className="inline-flex items-center gap-1.5 hover:text-[#2E1E16] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 text-[#8B6E4E]" />
+                    <span>Cerimonial</span>
+                  </button>
+                </div>
+              </div>
+            </nav>
+
+            {rsvpRedirectBanner && (
+              <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 -mb-10 relative z-10">
+                <div className="bg-[#EEF4EB]/95 backdrop-blur-sm border border-[#C6DEC0] rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-[#2F5233] shrink-0 mt-0.5" />
+                    <p className="text-xs sm:text-sm text-[#2F5233] leading-relaxed">
+                      {rsvpRedirectBanner.status === 'confirmed' ? (
+                        <>
+                          <strong>Presença confirmada com alegria</strong>
+                          {rsvpRedirectBanner.guestName
+                            ? ` (${rsvpRedirectBanner.guestName})`
+                            : ''}
+                          ! Caso deseje nos presentear nesta nova fase, nossa lista completa está
+                          logo abaixo.
+                        </>
+                      ) : (
+                        <>
+                          <strong>Resposta registrada com carinho</strong>
+                          {rsvpRedirectBanner.guestName
+                            ? ` (${rsvpRedirectBanner.guestName})`
+                            : ''}
+                          . Sentiremos sua falta! Se desejar enviar uma lembrança aos noivos, nossa
+                          lista está logo abaixo.
+                        </>
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openInvitationSection('rsvp')}
+                    className="text-xs font-medium text-[#2F5233] underline underline-offset-4 cursor-pointer whitespace-nowrap self-end sm:self-center"
+                  >
+                    Voltar ao convite
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <GiftsSection />
+          </>
+        ) : (
+          <>
         {/* Hero Clássico Pergaminho sobre a foto de fundo */}
         <section
           id="inicio"
@@ -226,13 +372,14 @@ const WeddingExperience: React.FC = () => {
                   <CheckCircle2 className="w-4 h-4 text-[#F5E8D3]" />
                   <span>Confirmar Presença</span>
                 </a>
-                <a
-                  href="#presentes"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#D8CFC0] bg-white text-[#2E1E16] px-6 py-3 text-xs sm:text-sm font-medium hover:bg-[#FAF7F2] transition-colors whitespace-nowrap"
+                <button
+                  type="button"
+                  onClick={() => openGiftsPage()}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#D8CFC0] bg-white text-[#2E1E16] px-6 py-3 text-xs sm:text-sm font-medium hover:bg-[#FAF7F2] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Gift className="w-4 h-4 text-[#8B6E4E]" />
                   <span>Lista de Presentes</span>
-                </a>
+                </button>
                 <button
                   type="button"
                   onClick={() => setQrModalOpen(true)}
@@ -329,12 +476,13 @@ const WeddingExperience: React.FC = () => {
             >
               Confirmar Presença (RSVP)
             </a>
-            <a
-              href="#presentes"
-              className="hover:text-[#2E1E16] font-medium transition-colors whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() => openGiftsPage()}
+              className="hover:text-[#2E1E16] font-medium transition-colors cursor-pointer whitespace-nowrap"
             >
               Lista de Presentes PIX
-            </a>
+            </button>
             <a
               href="#recados"
               className="hover:text-[#2E1E16] font-medium transition-colors whitespace-nowrap"
@@ -579,14 +727,15 @@ const WeddingExperience: React.FC = () => {
           </div>
         </section>
 
-        {/* Lista de Presentes */}
-        <GiftsSection />
-
         {/* Confirmação de Presença */}
-        <RsvpSection />
+        <RsvpSection
+          onCompletedRsvp={(status, guestName) => openGiftsPage({ status, guestName })}
+        />
 
         {/* Mural de Recados */}
         <MuralSection />
+          </>
+        )}
       </main>
 
       {/* Footer */}
@@ -614,10 +763,10 @@ const WeddingExperience: React.FC = () => {
       </footer>
 
       {/* Mini Controlador de Música Discreto (Canto Inferior Esquerdo) */}
-      {videoId && (
+      {videoId && !musicDismissed && (
         <div className="fixed bottom-5 left-5 z-40">
           {musicMenuOpen && (
-            <div className="mb-2 w-64 rounded-2xl bg-[#2E1E16] text-[#FAF7F2] border border-[#5B4636] p-4 shadow-xl space-y-3">
+            <div className="mb-2 w-72 rounded-2xl bg-[#2E1E16] text-[#FAF7F2] border border-[#5B4636] p-4 shadow-xl space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-[10px] uppercase tracking-[0.16em] text-[#C5A059]">
@@ -629,11 +778,20 @@ const WeddingExperience: React.FC = () => {
                   {profile.musicArtist && (
                     <p className="text-xs text-[#C8BEB0] truncate">{profile.musicArtist}</p>
                   )}
+                  {(youtubeMusic.startSeconds !== undefined ||
+                    youtubeMusic.endSeconds !== undefined) && (
+                    <p className="text-[11px] text-[#C5A059] mt-1">
+                      Trecho: {formatSecondsToTime(youtubeMusic.startSeconds) || '00:00'}
+                      {youtubeMusic.endSeconds !== undefined
+                        ? ` – ${formatSecondsToTime(youtubeMusic.endSeconds)}`
+                        : ' em diante'}
+                    </p>
+                  )}
                 </div>
                 <button
                   type="button"
                   onClick={() => setMusicMenuOpen(false)}
-                  aria-label="Fechar player"
+                  aria-label="Fechar detalhes da música"
                   className="text-[#C8BEB0] hover:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -643,9 +801,19 @@ const WeddingExperience: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setMusicPlaying((prev) => !prev)}
-                  className="flex-1 rounded-full bg-[#FAF7F2] text-[#2E1E16] py-1.5 px-3 text-xs font-medium hover:bg-[#F5E8D3] transition-colors cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FAF7F2] text-[#2E1E16] py-1.5 px-3 text-xs font-medium hover:bg-[#F5E8D3] transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  {musicPlaying ? 'Pausar música' : 'Tocar música'}
+                  {musicPlaying ? (
+                    <>
+                      <VolumeX className="w-3.5 h-3.5" />
+                      <span>Cortar música</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>Tocar música</span>
+                    </>
+                  )}
                 </button>
                 {profile.musicUrl && (
                   <a
@@ -659,6 +827,19 @@ const WeddingExperience: React.FC = () => {
                   </a>
                 )}
               </div>
+              <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10 text-[11px] text-[#C8BEB0]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMusicPlaying(false);
+                    setMusicMenuOpen(false);
+                    setMusicDismissed(true);
+                  }}
+                  className="hover:text-white underline underline-offset-2 cursor-pointer"
+                >
+                  Ocultar música nesta visita
+                </button>
+              </div>
             </div>
           )}
 
@@ -666,13 +847,19 @@ const WeddingExperience: React.FC = () => {
             <button
               type="button"
               onClick={() => setMusicPlaying((prev) => !prev)}
-              aria-label={musicPlaying ? 'Pausar música' : 'Tocar música'}
-              className="p-2.5 hover:bg-[#463126] transition-colors cursor-pointer"
+              aria-label={musicPlaying ? 'Cortar música' : 'Tocar música'}
+              className="inline-flex items-center gap-2 px-3 py-2.5 text-xs font-medium hover:bg-[#463126] transition-colors cursor-pointer whitespace-nowrap"
             >
               {musicPlaying ? (
-                <Volume2 className="w-4 h-4 text-[#C5A059]" />
+                <>
+                  <VolumeX className="w-4 h-4 text-[#C5A059]" />
+                  <span>Cortar música</span>
+                </>
               ) : (
-                <VolumeX className="w-4 h-4 text-[#DFD4C2]" />
+                <>
+                  <Volume2 className="w-4 h-4 text-[#DFD4C2]" />
+                  <span className="hidden sm:inline">Música</span>
+                </>
               )}
             </button>
             <span className="w-px h-5 bg-white/15" aria-hidden="true" />
@@ -692,12 +879,13 @@ const WeddingExperience: React.FC = () => {
         </div>
       )}
 
-      {musicPlaying && videoId && (
+      {musicPlaying && youtubeMusic.embedUrl && (
         <div className="sr-only">
           <iframe
+            key={youtubeMusic.embedUrl}
             width="1"
             height="1"
-            src={`https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1`}
+            src={youtubeMusic.embedUrl}
             title={profile.musicTitle || 'Música do casamento'}
             allow="autoplay; encrypted-media"
           />
@@ -762,13 +950,16 @@ const WeddingExperience: React.FC = () => {
                 </p>
               </div>
 
-              <a
-                href="#presentes"
-                onClick={() => setQrModalOpen(false)}
-                className="block w-full rounded-full border border-[#D8CFC0] bg-white py-2.5 text-xs font-medium text-[#2E1E16] hover:bg-[#F3ECE0] transition-colors"
+              <button
+                type="button"
+                onClick={() => {
+                  setQrModalOpen(false);
+                  openGiftsPage();
+                }}
+                className="block w-full rounded-full border border-[#D8CFC0] bg-white py-2.5 text-xs font-medium text-[#2E1E16] hover:bg-[#F3ECE0] transition-colors cursor-pointer"
               >
                 Ver Lista de Presentes e Confirmar Envio
-              </a>
+              </button>
             </div>
           </div>
         </div>

@@ -240,7 +240,7 @@ export const GiftsSection: React.FC = () => {
                     description: 'Contribuição especial de casamento.',
                     price: customAmount,
                     category: 'honeymoon',
-                    imageUrl: 'svg:honeymoon',
+                    imageUrl: 'photo:gift_custom',
                   });
                 }}
                 className="flex-1 rounded-full bg-[#2E1E16] text-white py-2.5 text-sm font-medium cursor-pointer"

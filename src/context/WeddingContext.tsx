@@ -178,6 +178,14 @@ function normalizeProfile(raw: Partial<CoupleProfile> | null | undefined): Coupl
   if (merged.ceremonyAddress?.includes('Josafa abreu') || merged.ceremonyAddress === 'Josafá Abreu, 169 - São João 1') {
     merged.ceremonyAddress = DEFAULT_PROFILE.ceremonyAddress;
   }
+  if (Array.isArray(merged.dressCodeForbiddenPalette)) {
+    merged.dressCodeForbiddenPalette = merged.dressCodeForbiddenPalette.map((item) =>
+      item?.name?.trim().toLowerCase() === 'azul' &&
+      item?.reason?.trim().toLowerCase() === 'reservado ao cortejo'
+        ? { ...item, reason: 'Evitar no evento' }
+        : item
+    );
+  }
   if (!merged.rsvpDeadline || merged.rsvpDeadline === '2027-04-01') {
     merged.rsvpDeadline = DEFAULT_PROFILE.rsvpDeadline;
   }

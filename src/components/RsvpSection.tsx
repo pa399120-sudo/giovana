@@ -6,9 +6,13 @@ import { BotanicalDivider, CallaLilyCorner } from './BotanicalOrnament';
 
 interface RsvpSectionProps {
   onCompletedRsvp?: (status: GuestStatus, guestName: string) => void;
+  onOpenCerimonial?: () => void;
 }
 
-export const RsvpSection: React.FC<RsvpSectionProps> = ({ onCompletedRsvp }) => {
+export const RsvpSection: React.FC<RsvpSectionProps> = ({
+  onCompletedRsvp,
+  onOpenCerimonial,
+}) => {
   const { guests, profile, upsertGuest } = useWedding();
   const redirectTimerRef = useRef<number | null>(null);
 
@@ -30,8 +34,6 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onCompletedRsvp }) => 
   const [songRequest, setSongRequest] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [manualName, setManualName] = useState('');
-  const [isManualMode, setIsManualMode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -63,7 +65,6 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onCompletedRsvp }) => 
 
   const handleSelectGuest = (guest: Guest) => {
     setSelectedGuest(guest);
-    setIsManualMode(false);
     setStatus(guest.status === 'declined' ? 'declined' : 'confirmed');
     const members = guest.allowedMembers?.length ? guest.allowedMembers : [guest.name];
     setConfirmedMembers(
@@ -90,83 +91,66 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onCompletedRsvp }) => 
     setSubmitting(true);
 
     try {
-      if (selectedGuest) {
-        const finalAdults =
-          status === 'declined'
-            ? 0
-            : selectedGuest.allowedMembers?.length
-            ? Math.max(1, confirmedMembers.length)
-            : adultsCount;
+      const registeredGuest = selectedGuest
+        ? guests.find((g) => g.id === selectedGuest.id)
+        : undefined;
 
-        await upsertGuest({
-          ...selectedGuest,
-          status,
-          email: email.trim(),
-          phone: phone.trim(),
-          adultsCount: finalAdults,
-          childrenCount: status === 'declined' ? 0 : childrenCount,
-          confirmedMembers: status === 'declined' ? [] : confirmedMembers,
-          dietaryRestrictions: dietaryRestrictions.trim(),
-          songRequest: songRequest.trim(),
-          confirmedAt: new Date().toISOString(),
-        });
-
-        setFeedback({
-          type: 'success',
-          text:
-            status === 'confirmed'
-              ? `Presença confirmada com alegria para ${selectedGuest.name}! Direcionando para a Lista de Presentes...`
-              : `Resposta registrada. Sentiremos sua falta, ${selectedGuest.name}. Direcionando para a Lista de Presentes...`,
-        });
-
-        if (onCompletedRsvp) {
-          if (redirectTimerRef.current) window.clearTimeout(redirectTimerRef.current);
-          const guestLabel = selectedGuest.name;
-          const submittedStatus = status;
-          redirectTimerRef.current = window.setTimeout(() => {
-            onCompletedRsvp(submittedStatus, guestLabel);
-          }, 1200);
-        }
-      } else if (isManualMode && manualName.trim().length >= 2) {
-        const submittedName = manualName.trim();
-        const submittedStatus = status;
-        const cleanId = `guest_${Date.now()}`;
-        await upsertGuest({
-          id: cleanId,
-          name: submittedName,
-          email: email.trim(),
-          phone: phone.trim(),
-          status: submittedStatus,
-          adultsCount: submittedStatus === 'declined' ? 0 : Math.max(1, adultsCount),
-          childrenCount: submittedStatus === 'declined' ? 0 : childrenCount,
-          maxGuests: Math.max(1, adultsCount + childrenCount),
-          allowedMembers: [submittedName],
-          confirmedMembers: submittedStatus === 'declined' ? [] : [submittedName],
-          isStrictNominal: false,
-          dietaryRestrictions: dietaryRestrictions.trim(),
-          songRequest: songRequest.trim(),
-          confirmedAt: new Date().toISOString(),
-        });
-        setFeedback({
-          type: 'success',
-          text:
-            submittedStatus === 'confirmed'
-              ? `Presença confirmada para ${submittedName}! Direcionando para a Lista de Presentes...`
-              : 'Resposta registrada com carinho. Direcionando para a Lista de Presentes...',
-        });
-        setManualName('');
-
-        if (onCompletedRsvp) {
-          if (redirectTimerRef.current) window.clearTimeout(redirectTimerRef.current);
-          redirectTimerRef.current = window.setTimeout(() => {
-            onCompletedRsvp(submittedStatus, submittedName);
-          }, 1200);
-        }
-      } else {
+      if (!registeredGuest) {
         setFeedback({
           type: 'error',
-          text: 'Busque seu convite pelo nome ou código, ou preencha seu nome completo.',
+          text: 'Selecione um convite cadastrado na lista antes de enviar sua confirmação.',
         });
+        return;
+      }
+
+      if (
+        status === 'confirmed' &&
+        registeredGuest.allowedMembers &&
+        registeredGuest.allowedMembers.length > 0 &&
+        confirmedMembers.length === 0
+      ) {
+        setFeedback({
+          type: 'error',
+          text: 'Selecione pelo menos um nome da família para confirmar presença.',
+        });
+        return;
+      }
+
+      const finalAdults =
+        status === 'declined'
+          ? 0
+          : registeredGuest.allowedMembers?.length
+          ? Math.max(1, confirmedMembers.length)
+          : adultsCount;
+
+      await upsertGuest({
+        ...registeredGuest,
+        status,
+        email: email.trim(),
+        phone: phone.trim(),
+        adultsCount: finalAdults,
+        childrenCount: status === 'declined' ? 0 : childrenCount,
+        confirmedMembers: status === 'declined' ? [] : confirmedMembers,
+        dietaryRestrictions: dietaryRestrictions.trim(),
+        songRequest: songRequest.trim(),
+        confirmedAt: new Date().toISOString(),
+      });
+
+      setFeedback({
+        type: 'success',
+        text:
+          status === 'confirmed'
+            ? `Presença confirmada com alegria para ${registeredGuest.name}! Direcionando para a Lista de Presentes...`
+            : `Resposta registrada. Sentiremos sua falta, ${registeredGuest.name}. Direcionando para a Lista de Presentes...`,
+      });
+
+      if (onCompletedRsvp) {
+        if (redirectTimerRef.current) window.clearTimeout(redirectTimerRef.current);
+        const guestLabel = registeredGuest.name;
+        const submittedStatus = status;
+        redirectTimerRef.current = window.setTimeout(() => {
+          onCompletedRsvp(submittedStatus, guestLabel);
+        }, 1200);
       }
     } catch {
       setFeedback({
@@ -274,77 +258,53 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onCompletedRsvp }) => 
                   </>
                 ) : (
                   <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p className="text-xs text-[#5B4636]">
-                      Não encontrou seu nome na lista acima? Você pode preencher seus dados manualmente.
+                    <p className="text-xs text-[#5B4636] leading-relaxed">
+                      Nome não encontrado na lista de convidados. A confirmação de presença é exclusiva para os nomes previamente cadastrados pelos noivos.
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedGuest(null);
-                        setIsManualMode(true);
-                        setManualName(searchQuery.trim());
-                      }}
-                      className="text-xs font-medium text-[#2E1E16] underline underline-offset-4 whitespace-nowrap cursor-pointer"
-                    >
-                      Preencher manualmente
-                    </button>
+                    {onOpenCerimonial && (
+                      <button
+                        type="button"
+                        onClick={onOpenCerimonial}
+                        className="text-xs font-medium text-[#2E1E16] underline underline-offset-4 whitespace-nowrap cursor-pointer shrink-0"
+                      >
+                        Falar com o Cerimonial
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
             )}
 
-            {!selectedGuest && !isManualMode && searchQuery.trim().length === 0 && (
-              <div className="mt-3 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsManualMode(true)}
-                  className="text-xs text-[#8B6E4E] hover:text-[#2E1E16] underline underline-offset-4 cursor-pointer"
-                >
-                  Ou confirmar presença sem código de convite
-                </button>
-              </div>
+            {!selectedGuest && searchQuery.trim().length === 0 && (
+              <p className="mt-2.5 text-xs text-[#7B6958]">
+                Confirmação exclusiva para convidados cadastrados na lista. Busque pelo seu nome, de um familiar ou pelo código do convite.
+              </p>
             )}
           </div>
 
-          {(selectedGuest || isManualMode) && (
+          {selectedGuest && (
             <form onSubmit={handleSubmit} className="relative z-10 space-y-5 pt-5 border-t border-[#ECE5D9]">
-              {selectedGuest ? (
-                <div className="flex items-center justify-between gap-3 bg-[#FAF7F2] px-4 py-3 rounded-xl border border-[#E6DFD3]">
-                  <div className="flex items-center gap-3">
-                    <UserCheck className="w-5 h-5 text-[#8B6E4E]" />
-                    <div>
-                      <p className="font-medium text-sm text-[#2E1E16]">
-                        {selectedGuest.invitationCode ? `${selectedGuest.invitationCode} · ` : ''}
-                        {selectedGuest.name}
-                      </p>
-                      <p className="text-xs text-[#7B6958]">
-                        Representante da família · {selectedGuest.maxGuests} pessoa(s) no convite
-                      </p>
-                    </div>
+              <div className="flex items-center justify-between gap-3 bg-[#FAF7F2] px-4 py-3 rounded-xl border border-[#E6DFD3]">
+                <div className="flex items-center gap-3">
+                  <UserCheck className="w-5 h-5 text-[#8B6E4E]" />
+                  <div>
+                    <p className="font-medium text-sm text-[#2E1E16]">
+                      {selectedGuest.invitationCode ? `${selectedGuest.invitationCode} · ` : ''}
+                      {selectedGuest.name}
+                    </p>
+                    <p className="text-xs text-[#7B6958]">
+                      Representante da família · {selectedGuest.maxGuests} pessoa(s) no convite
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedGuest(null)}
-                    className="text-xs text-[#7B6958] hover:text-[#2E1E16] cursor-pointer"
-                  >
-                    Trocar
-                  </button>
                 </div>
-              ) : (
-                <div>
-                  <label className="block text-xs font-medium uppercase tracking-[0.14em] text-[#5B4636] mb-2">
-                    Seu Nome Completo *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={manualName}
-                    onChange={(e) => setManualName(e.target.value)}
-                    placeholder="Nome e sobrenome"
-                    className="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#2E1E16] focus:outline-none focus:border-[#8B6E4E]"
-                  />
-                </div>
-              )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedGuest(null)}
+                  className="text-xs text-[#7B6958] hover:text-[#2E1E16] cursor-pointer"
+                >
+                  Trocar
+                </button>
+              </div>
 
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#5B4636] mb-2">

@@ -73,7 +73,7 @@ const PRINTED_FORBIDDEN_COLORS = [
   { name: 'BRANCO', color: '#FFFFFF', reason: 'Reservado à noiva' },
   { name: 'AMARELO', color: '#ECE39F', reason: 'Evitar no evento' },
   { name: 'NUDE', color: '#B59B82', reason: 'Evitar no evento' },
-  { name: 'AZUL', color: '#4B6F93', reason: 'Reservado ao cortejo' },
+  { name: 'AZUL', color: '#4B6F93', reason: 'Evitar no evento' },
 ];
 
 const WeddingExperience: React.FC = () => {
@@ -444,9 +444,10 @@ const WeddingExperience: React.FC = () => {
                   </strong>
                 </span>
               </p>
-              <p className="font-serif italic text-xs text-[#7B6958]">
-                &ldquo;O amor é paciente, o amor é bondoso. Tudo sofre, tudo crê, tudo espera, tudo
-                suporta.&rdquo;
+              <p className="font-serif italic text-xs text-[#7B6958] max-w-2xl mx-auto leading-relaxed">
+                &ldquo;Deus mudou o teu caminho até juntares com o meu e guardou a tua vida
+                separando-a para mim. Para onde fores, irei; onde tu repousares, repousarei. Teu
+                Deus será o meu Deus. Teu caminho o meu será&rdquo;
               </p>
             </div>
           </div>
@@ -548,8 +549,8 @@ const WeddingExperience: React.FC = () => {
                     </p>
                   </div>
 
-                  {/* 2 Mini Cards: Cerimônia | Recepção */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {/* Card de horário da Cerimônia */}
+                  <div className="grid grid-cols-1 gap-3.5">
                     <div className="bg-white border border-[#E8E0D2] rounded-2xl p-4 space-y-1.5">
                       <p className="inline-flex items-center gap-1.5 text-xs text-[#8B6E4E]">
                         <Clock className="w-3.5 h-3.5" />
@@ -560,19 +561,6 @@ const WeddingExperience: React.FC = () => {
                       </p>
                       <p className="text-xs text-[#7B6958] leading-snug">
                         Chegada sugerida 20 min antes
-                      </p>
-                    </div>
-
-                    <div className="bg-white border border-[#E8E0D2] rounded-2xl p-4 space-y-1.5">
-                      <p className="inline-flex items-center gap-1.5 text-xs text-[#8B6E4E]">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>Recepção</span>
-                      </p>
-                      <p className="font-serif text-xl font-semibold text-[#2E1E16] tabular-nums">
-                        {profile.receptionTime || '18:00'}
-                      </p>
-                      <p className="text-xs text-[#7B6958] leading-snug">
-                        Coquetel, jantar &amp; música
                       </p>
                     </div>
                   </div>
@@ -624,10 +612,6 @@ const WeddingExperience: React.FC = () => {
                   <div className="w-10 h-10 rounded-xl bg-[#F5EFE6] border border-[#E6DFD3] flex items-center justify-center text-[#8B6E4E]">
                     <PartyPopper className="w-4 h-4" />
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] border border-[#E6DFD3] px-3 py-1 text-xs font-medium text-[#5B4636] tabular-nums">
-                    <Clock className="w-3.5 h-3.5 text-[#8B6E4E]" />
-                    {profile.receptionTime || '18:00'}
-                  </span>
                 </div>
 
                 <div className="relative z-10">
@@ -637,15 +621,10 @@ const WeddingExperience: React.FC = () => {
                   <p className="text-sm font-medium text-[#5B4636] mt-1">
                     {profile.receptionVenue}
                   </p>
-                  <p className="inline-flex items-start gap-1.5 text-xs text-[#7B6958] mt-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#8B6E4E] shrink-0 mt-0.5" />
-                    <span>Mesmo local da cerimônia</span>
-                  </p>
                 </div>
 
                 <p className="relative z-10 text-xs text-[#7B6958] leading-relaxed">
-                  Após a cerimônia, celebraremos juntos no mesmo espaço com jantar, música e muita
-                  alegria.
+                  Após a cerimônia, os convidados serão recepcionados pelos noivos.
                 </p>
               </div>
             </div>
@@ -657,7 +636,7 @@ const WeddingExperience: React.FC = () => {
                   Contato &amp; Dúvidas
                 </p>
                 <p className="font-serif text-xl font-semibold text-[#2E1E16]">
-                  Precisa de ajuda com o evento? Fale com Luiz Cerimonial
+                  Precisa de ajuda com o evento? Fale com o cerimonial Luiz Veiga
                 </p>
               </div>
               <button
@@ -730,6 +709,7 @@ const WeddingExperience: React.FC = () => {
         {/* Confirmação de Presença */}
         <RsvpSection
           onCompletedRsvp={(status, guestName) => openGiftsPage({ status, guestName })}
+          onOpenCerimonial={() => setCerimonialOpen(true)}
         />
 
         {/* Mural de Recados */}

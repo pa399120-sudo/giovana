@@ -32,7 +32,7 @@ export const DEFAULT_PROFILE: CoupleProfile = {
     { name: 'Branco', color: '#FFFFFF', reason: 'Exclusivo da Noiva' },
     { name: 'Amarelo', color: '#ECE39F', reason: 'Evitar no evento' },
     { name: 'Nude', color: '#B59B82', reason: 'Evitar no evento' },
-    { name: 'Azul', color: '#4B6F93', reason: 'Reservado ao cortejo' },
+    { name: 'Azul', color: '#4B6F93', reason: 'Evitar no evento' },
   ],
   dressCodeForbiddenNotes:
     'Sintam-se livres para escolher o modelo que preferirem, pedimos apenas que evitem usar as cores branco, amarelo, nude e azul.',

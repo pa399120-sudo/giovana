@@ -12,31 +12,31 @@ const TOPICS = [
     id: 'local',
     label: 'Horário e local',
     template:
-      'Olá Luiz Cerimonial! Tudo bem? Gostaria de tirar uma dúvida sobre o horário e como chegar ao casamento da Giovana e do Alex.',
+      'Olá Luiz Veiga! Tudo bem? Gostaria de tirar uma dúvida sobre o horário e como chegar ao casamento da Giovana e do Alex.',
   },
   {
     id: 'traje',
     label: 'Traje e cores',
     template:
-      'Olá Luiz Cerimonial! Tudo bem? Tenho uma dúvida sobre o dress code do casamento da Giovana e do Alex.',
+      'Olá Luiz Veiga! Tudo bem? Tenho uma dúvida sobre o dress code do casamento da Giovana e do Alex.',
   },
   {
     id: 'rsvp',
     label: 'Presença (RSVP)',
     template:
-      'Olá Luiz Cerimonial! Tudo bem? Gostaria de confirmar ou ajustar uma informação sobre minha presença no casamento.',
+      'Olá Luiz Veiga! Tudo bem? Gostaria de confirmar ou ajustar uma informação sobre minha presença no casamento.',
   },
   {
     id: 'presentes',
     label: 'Presentes',
     template:
-      'Olá Luiz Cerimonial! Tudo bem? Gostaria de ajuda com uma dúvida sobre a lista de presentes.',
+      'Olá Luiz Veiga! Tudo bem? Gostaria de ajuda com uma dúvida sobre a lista de presentes.',
   },
   {
     id: 'outro',
     label: 'Outra dúvida',
     template:
-      'Olá Luiz Cerimonial! Tudo bem? Gostaria de tirar uma dúvida sobre o casamento da Giovana e do Alex.',
+      'Olá Luiz Veiga! Tudo bem? Gostaria de tirar uma dúvida sobre o casamento da Giovana e do Alex.',
   },
 ] as const;
 
@@ -109,7 +109,7 @@ export const CeremonialContact: React.FC<CeremonialContactProps> = ({
             <div className="bg-[#2E1E16] text-[#FAF7F2] px-6 py-5 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-full bg-[#8B6E4E] text-[#FAF7F2] flex items-center justify-center font-serif text-base font-semibold tracking-wider shrink-0">
-                  LC
+                  LV
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-[#DFD4C2]">
@@ -117,7 +117,7 @@ export const CeremonialContact: React.FC<CeremonialContactProps> = ({
                     <span>Cerimonial Oficial</span>
                   </div>
                   <h3 id="cerimonial-dialog-title" className="font-serif text-xl font-semibold">
-                    Luiz Cerimonial
+                    Luiz Veiga
                   </h3>
                 </div>
               </div>

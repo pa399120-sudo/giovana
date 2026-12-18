@@ -27,7 +27,42 @@ export const GiftsSection: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeGift, setActiveGift] = useState<GiftItem | null>(null);
   const [customModalOpen, setCustomModalOpen] = useState(false);
-  const [customAmount, setCustomAmount] = useState<number>(150);
+
+  const minGiftPrice = useMemo(() => {
+    const prices = giftItems
+      .map((g) => Number(g.price))
+      .filter((p) => Number.isFinite(p) && p > 0);
+    return prices.length > 0 ? Math.min(...prices) : 80;
+  }, [giftItems]);
+
+  const minGiftPriceFormatted = useMemo(
+    () =>
+      minGiftPrice.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+      }),
+    [minGiftPrice]
+  );
+
+  const [customAmountInput, setCustomAmountInput] = useState<string>('150');
+
+  const parsedCustomAmount = useMemo(() => {
+    const normalized = customAmountInput.trim().replace(',', '.');
+    if (!normalized) return NaN;
+    const num = Number(normalized);
+    return Number.isFinite(num) ? num : NaN;
+  }, [customAmountInput]);
+
+  const isCustomAmountValid =
+    Number.isFinite(parsedCustomAmount) && parsedCustomAmount >= minGiftPrice;
+
+  const quickAmounts = useMemo(() => {
+    const candidates = [minGiftPrice, 150, 300, 500, 1000, 1500, 2000, 3000];
+    const uniqueValid = Array.from(
+      new Set(candidates.filter((v) => v >= minGiftPrice))
+    ).sort((a, b) => a - b);
+    return uniqueValid.slice(0, 6);
+  }, [minGiftPrice]);
 
   const filteredGifts = useMemo(() => {
     const q = searchQuery
@@ -103,6 +138,9 @@ export const GiftsSection: React.FC = () => {
               type="button"
               onClick={() => {
                 setActiveGift(null);
+                if (!Number.isFinite(parsedCustomAmount) || parsedCustomAmount < minGiftPrice) {
+                  setCustomAmountInput(String(Math.max(150, minGiftPrice)));
+                }
                 setCustomModalOpen(true);
               }}
               className="inline-flex items-center justify-center gap-2 rounded-full border border-[#C5A059] bg-white px-5 py-2 text-xs sm:text-sm font-medium text-[#2E1E16] hover:bg-[#F5EFE6] transition-colors cursor-pointer whitespace-nowrap"
@@ -181,7 +219,22 @@ export const GiftsSection: React.FC = () => {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-[#FAF7F2] border border-[#DFD4C2] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-xl space-y-5">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!isCustomAmountValid) return;
+              setCustomModalOpen(false);
+              setActiveGift({
+                id: 'custom_gift',
+                title: 'Presente Livre para Giovana & Alex',
+                description: 'Contribuição especial de casamento.',
+                price: Number(parsedCustomAmount.toFixed(2)),
+                category: 'honeymoon',
+                imageUrl: 'photo:gift_custom',
+              });
+            }}
+            className="bg-[#FAF7F2] border border-[#DFD4C2] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-xl space-y-5"
+          >
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-[#8B6E4E]">
                 Contribuição Livre
@@ -189,37 +242,63 @@ export const GiftsSection: React.FC = () => {
               <h3 className="font-serif text-2xl font-semibold text-[#2E1E16] mt-1">
                 Escolha o valor do presente
               </h3>
+              <p className="text-xs text-[#6B5A48] mt-1">
+                Valor mínimo de {minGiftPriceFormatted} e livre para qualquer quantia acima, inclusive acima de R$ 1.000.
+              </p>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              {[100, 200, 350, 500, 800, 1000].map((val) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => setCustomAmount(val)}
-                  className={`py-2 rounded-xl border text-sm font-medium tabular-nums cursor-pointer ${
-                    customAmount === val
-                      ? 'bg-[#2E1E16] text-white border-[#2E1E16]'
-                      : 'bg-white text-[#2E1E16] border-[#D8CFC0]'
-                  }`}
-                >
-                  R$ {val}
-                </button>
-              ))}
+              {quickAmounts.map((val) => {
+                const isSelected =
+                  Number.isFinite(parsedCustomAmount) && Math.abs(parsedCustomAmount - val) < 0.01;
+                return (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setCustomAmountInput(String(val))}
+                    className={`py-2 px-2 rounded-xl border text-sm font-medium tabular-nums cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#2E1E16] text-white border-[#2E1E16]'
+                        : 'bg-white text-[#2E1E16] border-[#D8CFC0] hover:bg-[#F5EFE6]'
+                    }`}
+                  >
+                    {val.toLocaleString('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL',
+                      minimumFractionDigits: Number.isInteger(val) ? 0 : 2,
+                      maximumFractionDigits: Number.isInteger(val) ? 0 : 2,
+                    })}
+                  </button>
+                );
+              })}
             </div>
 
             <div>
-              <label className="block text-xs text-[#5B4636] mb-1.5">
-                Ou digite outro valor (R$)
+              <label
+                htmlFor="custom-gift-amount"
+                className="block text-xs text-[#5B4636] mb-1.5"
+              >
+                Ou digite o valor desejado (R$)
               </label>
               <input
+                id="custom-gift-amount"
                 type="number"
-                min={10}
-                max={50000}
-                value={customAmount}
-                onChange={(e) => setCustomAmount(Math.max(1, Number(e.target.value)))}
-                className="w-full rounded-xl border border-[#D8CFC0] bg-white px-4 py-2.5 text-sm tabular-nums"
+                min={minGiftPrice}
+                step="0.01"
+                value={customAmountInput}
+                onChange={(e) => setCustomAmountInput(e.target.value)}
+                placeholder={`Mínimo ${minGiftPriceFormatted}`}
+                className={`w-full rounded-xl border bg-white px-4 py-2.5 text-sm tabular-nums focus:outline-none ${
+                  isCustomAmountValid
+                    ? 'border-[#D8CFC0] focus:border-[#8B6E4E]'
+                    : 'border-[#B8544B] focus:border-[#9E3B33]'
+                }`}
               />
+              {!isCustomAmountValid && (
+                <p className="mt-1.5 text-xs text-[#9E3B33]">
+                  O valor mínimo permitido é {minGiftPriceFormatted} (menor valor dos presentes cadastrados).
+                </p>
+              )}
             </div>
 
             <div className="flex items-center gap-3">
@@ -231,24 +310,14 @@ export const GiftsSection: React.FC = () => {
                 Cancelar
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  setCustomModalOpen(false);
-                  setActiveGift({
-                    id: 'custom_gift',
-                    title: 'Presente Livre para Giovana & Alex',
-                    description: 'Contribuição especial de casamento.',
-                    price: customAmount,
-                    category: 'honeymoon',
-                    imageUrl: 'photo:gift_custom',
-                  });
-                }}
-                className="flex-1 rounded-full bg-[#2E1E16] text-white py-2.5 text-sm font-medium cursor-pointer"
+                type="submit"
+                disabled={!isCustomAmountValid}
+                className="flex-1 rounded-full bg-[#2E1E16] text-white py-2.5 text-sm font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 Continuar
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
     </section>
